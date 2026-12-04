@@ -7,6 +7,7 @@
   let map = null, polygons = null, mapMode = "decile";
   let lastSummary = [];
   let chartIndex = 0;
+  let scatterView = null;
   const fmt = n => Number.isFinite(n) ? formatNumber(n) : "N/A";
   const colour = ["#67000d","#a50f15","#cb181d","#ef3b2c","#fb6a4a","#fc9272","#fcbba1","#fee0d2","#fff5f0","#f7fbff"];
   const combo = ["#d9d9d9","#4575b4","#d95f0e","#762a83"];
@@ -177,6 +178,11 @@
       ymax=(zoomed?hi:Math.max(...points.map(p=>p.upper)))+spread*.22;
     }
     if(!points.length){wrap.textContent="No data available for this chart.";return;}
+    const scatterMode = mode.type === "scatter";
+    if (scatterMode) {
+      if (!scatterView) scatterView = {xmin,xmax,ymin,ymax};
+      ({xmin,xmax,ymin,ymax} = scatterView);
+    }
     const sx=v=>L+(v-xmin)/Math.max(.00001,xmax-xmin)*PW;
     const sy=v=>T+PH-(Math.max(ymin,Math.min(ymax,v))-ymin)/Math.max(.00001,ymax-ymin)*PH;
     for(let i=0;i<=4;i++){
@@ -203,12 +209,53 @@
         interactive(rect,`IMD decile ${p.d}\nMSOAs with nonzero population: ${p.n}\nMedian: ${fmt(p.med)} per 1,000\nIQR: ${fmt(p.q1)}–${fmt(p.q3)}\n5th–95th percentile: ${fmt(p.lo)}–${fmt(p.hi)}`,x,sy(p.med));
       });
     }else if(mode.type==="scatter"){
-      // One point per MSOA, using a capped radius so densely populated areas remain visible.
+      const plotClip = make("clipPath",{id:"dep-scatter-clip"});
+      make("rect",{x:L,y:T,width:PW,height:PH},undefined,plotClip);
+      const dots = make("g",{"clip-path":"url(#dep-scatter-clip)"});
       for(const p of points){
+        if(p.x<xmin||p.x>xmax||p.y<ymin||p.y>ymax)continue;
         const radius=2+Math.min(5,Math.sqrt(p.r.population)/24);
-        const dot=make("circle",{cx:sx(p.x),cy:sy(p.y),r:radius,fill:colour[p.d-1],"fill-opacity":.48,stroke:"none"});
+        const dot=make("circle",{cx:sx(p.x),cy:sy(p.y),r:radius,fill:colour[p.d-1],"fill-opacity":.48,stroke:"none"},undefined,dots);
         interactive(dot,`${p.r.name} (${p.r.code})\nIMD score: ${fmt(p.x)}; derived decile ${p.d}\nRate: ${fmt(p.y)} per 1,000\nExpected cases: ${fmt(p.r.expectedCases)}\nIncluded population: ${fmt(p.r.population)}\nLower–upper scenarios: ${fmt(p.r.lowerCases)}–${fmt(p.r.upperCases)}`,sx(p.x),sy(p.y));
       }
+      // Transparent plot background handles drag-to-zoom. Double-click resets.
+      const hit=make("rect",{x:L,y:T,width:PW,height:PH,fill:"transparent",style:"cursor:crosshair"});
+      svg.insertBefore(hit,dots);
+      let start=null,selection=null;
+      const coords=event=>{
+        const rect=svg.getBoundingClientRect();
+        return {x:Math.max(L,Math.min(L+PW,(event.clientX-rect.left)*W/rect.width)),
+                y:Math.max(T,Math.min(T+PH,(event.clientY-rect.top)*H/rect.height))};
+      };
+      const fromX=px=>xmin+(px-L)/PW*(xmax-xmin);
+      const fromY=py=>ymax-(py-T)/PH*(ymax-ymin);
+      hit.addEventListener("pointerdown",event=>{
+        if(event.button!==0)return;
+        start=coords(event);hit.setPointerCapture(event.pointerId);
+        selection=make("rect",{x:start.x,y:start.y,width:0,height:0,fill:"#818cf8","fill-opacity":.16,stroke:"#4f46e5","stroke-dasharray":"4 3"});
+      });
+      hit.addEventListener("pointermove",event=>{
+        if(!start||!selection)return;
+        const end=coords(event);
+        selection.setAttribute("x",Math.min(start.x,end.x));
+        selection.setAttribute("y",Math.min(start.y,end.y));
+        selection.setAttribute("width",Math.abs(end.x-start.x));
+        selection.setAttribute("height",Math.abs(end.y-start.y));
+      });
+      hit.addEventListener("pointerup",event=>{
+        if(!start)return;
+        const end=coords(event),dx=Math.abs(end.x-start.x),dy=Math.abs(end.y-start.y);
+        selection?.remove();selection=null;
+        if(dx>8&&dy>8){
+          const left=Math.min(start.x,end.x),right=Math.max(start.x,end.x);
+          const top=Math.min(start.y,end.y),bottom=Math.max(start.y,end.y);
+          scatterView={xmin:fromX(left),xmax:fromX(right),ymin:fromY(bottom),ymax:fromY(top)};
+          renderChart(lastSummary);
+        }
+        start=null;
+      });
+      hit.addEventListener("pointercancel",()=>{selection?.remove();selection=null;start=null;});
+      hit.addEventListener("dblclick",()=>{scatterView=null;renderChart(lastSummary);});
     }else if(mode.type==="concentration"){
       make("line",{x1:sx(0),y1:sy(0),x2:sx(100),y2:sy(100),stroke:"#94a3b8","stroke-dasharray":"5 5"});
       // 6,856 vertices remain in the path; tooltips sampled at every ~1% for usability.
@@ -230,10 +277,28 @@
         interactive(dot,`${name}\nCentral: ${fmt(p.central)}\nLower: ${fmt(p.lower)}\nUpper: ${fmt(p.upper)}\nExpected cases: ${fmt(p.g.cases)}\nIncluded population: ${fmt(p.g.population)}\nMSOAs: ${p.g.msoas}`,x(i),sy(p.central));
       });
     }
+    if(scatterMode){
+      const controls=document.createElement("div");
+      controls.className="dep-scatter-controls";
+      const label=document.createElement("span");label.textContent="Drag a rectangle to zoom · Double-click to reset";
+      const zoomIn=document.createElement("button");zoomIn.type="button";zoomIn.textContent="Zoom +";
+      const zoomOut=document.createElement("button");zoomOut.type="button";zoomOut.textContent="Zoom −";
+      const reset=document.createElement("button");reset.type="button";reset.textContent="Reset view";
+      const zoom=factor=>{
+        const cx=(xmin+xmax)/2,cy=(ymin+ymax)/2;
+        const hx=(xmax-xmin)*factor/2,hy=(ymax-ymin)*factor/2;
+        scatterView={xmin:cx-hx,xmax:cx+hx,ymin:Math.max(0,cy-hy),ymax:cy+hy};
+        renderChart(lastSummary);
+      };
+      zoomIn.addEventListener("click",()=>zoom(.6));
+      zoomOut.addEventListener("click",()=>zoom(1.6));
+      reset.addEventListener("click",()=>{scatterView=null;renderChart(lastSummary);});
+      controls.append(label,zoomIn,zoomOut,reset);wrap.appendChild(controls);
+    }
     shell.append(svg,tip);wrap.appendChild(shell);
     const note=document.createElement("p");note.className="help-text";
     note.textContent=mode.type==="box"?"Boxes show the interquartile range of MSOA rates, centre line is the median; whiskers mark the 5th–95th percentiles. These are spatial distributions, not Polaris uncertainty intervals.":
-      mode.type==="scatter"?"Each dot represents an English MSOA; size reflects included population. Rates with extreme values may be clipped by the 99th-percentile Y-axis for readability.":
+      mode.type==="scatter"?"Each dot represents an English MSOA; size reflects included population. Use drag-to-zoom, the zoom buttons, or reset to explore individual MSOAs. Initial view caps the Y-axis at the 99th percentile.":
       mode.type==="concentration"?"English MSOAs are ordered from most to least deprived. Dashed diagonal denotes equal burden per MSOA, not equal burden per resident.":
       mode.type==="rank"?"All English MSOAs are represented in 100 consecutive rank groups; each point shows the group aggregate.":
       "The shaded band represents lower and upper bounds-based scenarios, not a formally propagated 95% uncertainty interval. The Y-axis may be zoomed for clarity.";
