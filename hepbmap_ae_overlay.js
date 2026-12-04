@@ -8,7 +8,7 @@
   let radiusLayer=null,isoLayer=null,selectedSite=null;
   const box=document.createElement('div');
   box.id='hepbmap-ae-control';
-  box.style.cssText='padding:10px 12px;margin:12px 0;border:1px solid #cbd5e1;border-radius:8px;background:var(--card-bg,#fff);color:inherit';
+  box.style.cssText='padding:12px;margin:12px 0;border:1px solid #cbd5e1;border-radius:8px;background:var(--card-bg,#fff);color:inherit;box-sizing:border-box;width:100%;max-width:100%;min-width:0;overflow-wrap:anywhere';
   const label=document.createElement('label');
   label.style.cssText='display:flex;align-items:center;gap:8px;cursor:pointer;font-weight:600';
   const check=document.createElement('input');check.type='checkbox';check.id='show-ae-departments';
@@ -38,13 +38,27 @@
   const isoStatus=document.createElement('small');isoStatus.setAttribute('aria-live','polite');isoStatus.textContent='No hospital selected.';
   isoControls.append(isoHeading,isoHelp,isoSelect,isoButton,isoClear,isoStatus);
   box.append(label,status,radiusControls,isoControls);
+  isoSelect.style.cssText='width:100%;max-width:100%;box-sizing:border-box';
+  for(const button of [isoButton,isoClear])button.style.cssText='width:100%;max-width:100%;box-sizing:border-box;white-space:normal;padding:7px 8px';
   const safeText=value=>String(value??'');
   function attach() {
     if(box.isConnected)return;
+    // The metric selector lives in the narrow filter sidebar. Insert the
+    // overlay after its nearest sidebar section, never into the map canvas.
     const select=document.getElementById('metric-select');
-    if(select){(select.closest('.control-group')||select.parentElement).insertAdjacentElement('afterend',box);return;}
+    if(select){
+      const sidebar=select.closest('aside, .sidebar, .map-controls, .map-sidebar') || select.parentElement;
+      sidebar.appendChild(box);
+      return;
+    }
     const map=document.getElementById('map');
-    if(map)map.insertAdjacentElement('beforebegin',box);
+    if(map){
+      const parent=map.parentElement;
+      if(parent && parent !== document.body){
+        box.style.maxWidth='280px';
+        parent.insertAdjacentElement('beforebegin',box);
+      }
+    }
   }
   async function geocode(sites) {
     const missing=sites.filter(x=>!(Number.isFinite(x.latitude)&&Number.isFinite(x.longitude))&&x.postcode);
