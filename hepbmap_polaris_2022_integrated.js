@@ -75,7 +75,11 @@
     if (!tr || tr.querySelector(".polaris-lower-heading")) return;
     const index = expectedIndex[id] + 1;
     const next = tr.children[index] || null;
-    for (const [label, cls] of [["Lower scenario", "polaris-lower-heading"], ["Upper scenario", "polaris-upper-heading"]]) {
+    const countryTable = new Set(["country-area-table", "country-data-table", "detail-data-table"]);
+    const labels = countryTable.has(id)
+      ? [["Uncertainty interval", "polaris-lower-heading"]]
+      : [["Lower UI", "polaris-lower-heading"], ["Upper UI", "polaris-upper-heading"]];
+    for (const [label, cls] of labels) {
       const th = document.createElement("th");
       th.className = cls;
       th.textContent = label;
@@ -143,7 +147,11 @@
         lower = area?.lowerCases || 0; upper = area?.upperCases || 0;
       }
       const result = cells.slice();
-      result.splice(expectedIndex[id] + 1, 0, fmt(lower), fmt(upper));
+      if (["country-area-table", "country-data-table", "detail-data-table"].includes(id)) {
+        result.splice(expectedIndex[id] + 1, 0, `(${fmt(lower)}–${fmt(upper)})`);
+      } else {
+        result.splice(expectedIndex[id] + 1, 0, fmt(lower), fmt(upper));
+      }
       return result;
     });
     return oldAppend(id, augmented);
@@ -154,7 +162,7 @@
     const all = new Set(state.countrySummary.map(r => String(r.COB)));
     const total = bounds(state.detail.map(r => ({country:String(r.COB),population:num(r.population)})), all);
     putNote(document.getElementById("overview-cases")?.parentElement,
-      "polaris-overview-range", `Lower–upper scenario: ${fmt(total.lower)}–${fmt(total.upper)} expected cases`);
+      "polaris-overview-range", `Uncertainty interval: ${fmt(total.lower)}–${fmt(total.upper)} expected cases`);
   };
   renderMapSummary = function () {
     oldMapSummary();
@@ -162,14 +170,14 @@
     const upper = state.currentSummary.reduce((s,r)=>s+r.upperCases,0);
     const summary = document.getElementById("map-summary");
     if (summary) {
-      putNote(summary.parentElement, "polaris-map-range", `Displayed areas, lower–upper scenario: ${fmt(lower)}–${fmt(upper)} expected cases`);
+      putNote(summary.parentElement, "polaris-map-range", `Displayed areas, uncertainty interval: ${fmt(lower)}–${fmt(upper)} expected cases`);
     }
   };
   renderSelectedMsoaProfile = function () {
     oldProfile();
     const row = state.nationalSummary.find(r => r.code === state.selectedMsoaCode);
     if (row) putNote(document.getElementById("msoa-profile"), "polaris-msoa-range",
-      `Central: ${fmt(row.expectedCases)} | Lower: ${fmt(row.lowerCases)} | Upper: ${fmt(row.upperCases)} expected cases`);
+      `Central: ${fmt(row.expectedCases)} | Lower UI: ${fmt(row.lowerCases)} | Upper UI: ${fmt(row.upperCases)} expected cases`);
   };
   renderCountryProfile = function () {
     oldCountryProfile();
@@ -187,7 +195,7 @@
     if (!b) return;
     const table = document.getElementById("authority-contributions-table");
     const container = table?.closest(".table-wrapper")?.parentElement;
-    putNote(container, "polaris-authority-range", `Local Authority lower–upper scenario: ${fmt(b.lowerCases)}–${fmt(b.upperCases)} expected cases`);
+    putNote(container, "polaris-authority-range", `Local Authority uncertainty interval: ${fmt(b.lowerCases)}–${fmt(b.upperCases)} expected cases`);
   };
   // Update tooltip content on every hover, after the base map has bound its tooltip.
   // Avoid timing-dependent setTimeout updates and duplicate range text.
@@ -203,7 +211,7 @@
         if (!row || !tooltip) return;
         const html = tooltip.getContent();
         const clean = String(html).split('<!-- polaris-range -->')[0];
-        layer.setTooltipContent(`${clean}<!-- polaris-range --><br><strong>Expected CHB cases (central):</strong> ${fmt(row.expectedCases)}<br><strong>Lower scenario:</strong> ${fmt(row.lowerCases)}<br><strong>Upper scenario:</strong> ${fmt(row.upperCases)}`);
+        layer.setTooltipContent(`${clean}<!-- polaris-range --><br><strong>Expected CHB cases (central):</strong> ${fmt(row.expectedCases)}<br><strong>Lower UI:</strong> ${fmt(row.lowerCases)}<br><strong>Upper UI:</strong> ${fmt(row.upperCases)}`);
       });
     });
   };
@@ -233,17 +241,92 @@
       else if (type === "detail") b = countryBounds(row[3],row[4]);
       else if (type === "countryProfile") b = countryBounds(document.getElementById("profile-country-select")?.value,row[3]);
       const out = row.slice();
-      out.splice(expectedAt + 1,0,b.lower,b.upper);
+      if (["country", "countryProfile", "detail"].includes(type)) {
+        out.splice(expectedAt + 1,0,`(${fmt(b.lower)}–${fmt(b.upper)})`);
+      } else {
+        out.splice(expectedAt + 1,0,b.lower,b.upper);
+      }
       return out;
     });
     const updatedHeaders = headers.slice();
-    updatedHeaders.splice(expectedAt + 1,0,"Lower scenario (expected cases)","Upper scenario (expected cases)");
+    if (["country", "countryProfile", "detail"].includes(type)) {
+      updatedHeaders.splice(expectedAt + 1,0,"Uncertainty interval (expected cases)");
+    } else {
+      updatedHeaders.splice(expectedAt + 1,0,"Lower UI (expected cases)","Upper UI (expected cases)");
+    }
     return oldDownload(filename,updatedHeaders,updated);
   };
+
+  // Country-of-birth contribution tables are built directly by app.js.
+  // Add one combined interval cell next to the expected-cases column.
+  function addContributionIntervals(tableId, records) {
+    const table = document.getElementById(tableId);
+    if (!table) return;
+    const heading = table.querySelector("thead tr");
+    if (heading && !heading.querySelector(".polaris-ui-heading")) {
+      const th = document.createElement("th");
+      th.className = "polaris-ui-heading";
+      th.textContent = "Uncertainty interval";
+      heading.appendChild(th);
+    }
+    const bodyRows = [...table.querySelectorAll("tbody tr")];
+    bodyRows.forEach((tr, i) => {
+      const rec = records[i];
+      if (!rec) return;
+      let cell = tr.querySelector(".polaris-ui-cell");
+      if (!cell) {
+        cell = document.createElement("td");
+        cell.className = "polaris-ui-cell numeric";
+        tr.appendChild(cell);
+      }
+      const b = countryBounds(rec.country, rec.population);
+      cell.textContent = `(${fmt(b.lower)}–${fmt(b.upper)})`;
+    });
+  }
+
+  const baseOverviewWithUI = renderOverview;
+  renderOverview = function () {
+    baseOverviewWithUI();
+    const top = state.countrySummary.slice()
+      .sort((a,b) => num(b.expected_cases)-num(a.expected_cases))
+      .slice(0,10)
+      .map(r => ({country:r.COB,population:r.population}));
+    addContributionIntervals("overview-country-table", top);
+  };
+
+  const baseSelectedWithUI = renderSelectedMsoaProfile;
+  renderSelectedMsoaProfile = function () {
+    baseSelectedWithUI();
+    const row = state.nationalSummary.find(r => r.code === state.selectedMsoaCode);
+    if (!row) return;
+    const records = row.contributions.slice()
+      .sort((a,b) => b.expectedCases-a.expectedCases)
+      .map(r => ({country:r.country,population:r.population}));
+    addContributionIntervals("msoa-contributions-table", records);
+  };
+
+  const baseAuthorityWithUI = renderAuthorityDetails;
+  renderAuthorityDetails = function () {
+    baseAuthorityWithUI();
+    const code = document.getElementById("profile-authority-select")?.value;
+    if (!code) return;
+    const byCountry = new Map();
+    for (const area of state.nationalSummary.filter(r => r.laCode === code)) {
+      for (const c of area.contributions) {
+        const old = byCountry.get(c.country) || {country:c.country,population:0,expectedCases:0};
+        old.population += c.population;
+        old.expectedCases += c.expectedCases;
+        byCountry.set(c.country,old);
+      }
+    }
+    const records = [...byCountry.values()].sort((a,b) => b.expectedCases-a.expectedCases);
+    addContributionIntervals("authority-contributions-table", records);
+  };
+
   document.addEventListener("DOMContentLoaded", () => {
     const p = document.createElement("p");
     p.className = "help-text";
-    p.textContent = "Polaris 2022 central estimates. Lower and upper figures are scenario bounds, not combined 95% uncertainty intervals. Origin-country population weighting is used for ONS groups; three categories without Polaris data retain previous prevalence.";
+    p.textContent = "Polaris 2022 country-specific prevalence estimates have 95% uncertainty intervals (UI). HepBMap's lower and upper geographical estimates are bounds-based scenarios, not formally propagated 95% UI for aggregated CHB burden. ONS groups use origin-country population weights; three categories without Polaris estimates retain previous prevalence.";
     document.getElementById("map-summary")?.insertAdjacentElement("afterend",p);
   });
 })();
