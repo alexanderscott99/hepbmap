@@ -1263,3 +1263,39 @@ a:focus-visible {
   }
 
 }
+
+/* ============================================================
+   HEPBMAP FULL-WIDTH MAP AND OVERLAY SETTINGS (2026-12-04)
+   ============================================================ */
+#map-tab .map-layout {display:block !important; width:100%; min-width:0;}
+#map-tab .map-main {display:block; width:100%; min-width:0;}
+#map-tab .map-container {position:relative; width:100%; min-width:0;}
+#map-tab #map {width:100% !important;}
+#map-tab .map-settings-dropdown {
+  position:absolute; top:12px; right:12px; z-index:1200;
+  width:min(370px,calc(100% - 24px));
+  border:1px solid #bdcbd9; border-radius:8px;
+  background:#fff; box-shadow:0 4px 16px rgba(0,0,0,.16);
+  font-size:14px;
+}
+#map-tab .map-settings-dropdown > summary {
+  list-style:none; cursor:pointer; background:#005eb8; color:#fff;
+  border-radius:7px; padding:11px 14px; font-weight:700;
+}
+#map-tab .map-settings-dropdown > summary::-webkit-details-marker {display:none;}
+#map-tab .map-settings-dropdown > summary::after {content:' ▾'; float:right;}
+#map-tab .map-settings-dropdown[open] > summary {border-radius:7px 7px 0 0;}
+#map-tab .map-settings-dropdown[open] > summary::after {content:' ▴';}
+#map-tab .map-settings-content {max-height:min(510px,65vh);overflow-y:auto;overscroll-behavior:contain;padding:10px;background:#fff;border-radius:0 0 7px 7px;}
+#map-tab .map-settings-group {border:1px solid #dbe3ea;border-radius:6px;margin-bottom:8px;background:#fff;}
+#map-tab .map-settings-group > summary {cursor:pointer; padding:10px 12px; font-weight:700; background:#f3f7fb; color:#003d78;}
+#map-tab .map-settings-group-body {padding:10px 12px 14px;}
+#map-tab .map-settings-group-body h3:first-child {display:none;}
+#map-tab .map-settings-group-body label {margin-top:10px;}
+#map-tab .map-settings-group-body select {max-width:100%;}
+#map-tab .map-settings-group-body .settings-panel {margin:0;padding:0;background:transparent;}
+#map-tab .map-settings-dropdown summary:focus-visible {outline:3px solid #ffb81c;outline-offset:2px;}
+@media(max-width:600px){
+  #map-tab .map-settings-dropdown {top:8px;right:8px;width:min(340px,calc(100% - 16px));}
+  #map-tab .map-settings-content {max-height:55vh;}
+}

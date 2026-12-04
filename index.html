@@ -1,44 +1,19 @@
 <!DOCTYPE html>
+
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-
-  <meta
-    name="viewport"
-    content="width=device-width, initial-scale=1.0"
-  >
-
-  <meta
-    name="description"
-    content="Interactive estimates of chronic hepatitis B burden among included non-UK-born populations in England and Wales using Polaris prevalence estimates and Census 2021 country-of-birth data."
-  >
-
-  <title>Estimated Burden of Chronic Hepatitis B</title>
-
-  <!-- Leaflet -->
-  <link
-    rel="stylesheet"
-    href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
-  >
-
-  <!-- Tom Select -->
-  <link
-    rel="stylesheet"
-    href="https://cdn.jsdelivr.net/npm/tom-select@2.4.3/dist/css/tom-select.css"
-  >
-
-  <!-- DataTables -->
-  <link
-    rel="stylesheet"
-    href="https://cdn.datatables.net/2.3.5/css/dataTables.dataTables.min.css"
-  >
-
-  <!-- Website CSS -->
-  <link
-    rel="stylesheet"
-    href="styles.css"
-  >
-
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<meta content="Interactive estimates of chronic hepatitis B burden among included non-UK-born populations in England and Wales using Polaris prevalence estimates and Census 2021 country-of-birth data." name="description"/>
+<title>Estimated Burden of Chronic Hepatitis B</title>
+<!-- Leaflet -->
+<link href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" rel="stylesheet"/>
+<!-- Tom Select -->
+<link href="https://cdn.jsdelivr.net/npm/tom-select@2.4.3/dist/css/tom-select.css" rel="stylesheet"/>
+<!-- DataTables -->
+<link href="https://cdn.datatables.net/2.3.5/css/dataTables.dataTables.min.css" rel="stylesheet"/>
+<!-- Website CSS -->
+<link href="styles.css" rel="stylesheet"/>
 <style>
   .dep-map {height:480px;min-height:320px;width:100%;border:1px solid #c9d3dc;border-radius:8px;margin-top:12px;}
   .dep-map-legend {display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;margin:12px 0;font-size:12px;}
@@ -71,1366 +46,746 @@
 .dep-scatter-controls button:focus-visible{outline:3px solid #2563eb}
 </style>
 </head>
-
 <body>
-
-  <!-- =======================================================
+<!-- =======================================================
        LOADING SCREEN
        ======================================================= -->
-
-  <div
-    id="loading-screen"
-    class="loading-screen"
-  >
-    <div class="loading-spinner"></div>
-
-    <div class="loading-title">
+<div class="loading-screen" id="loading-screen">
+<div class="loading-spinner"></div>
+<div class="loading-title">
       Loading hepatitis B estimates...
     </div>
-
-    <div
-      id="loading-message"
-      class="loading-message"
-    >
+<div class="loading-message" id="loading-message">
       Preparing MSOA-level population data and map boundaries.
     </div>
-  </div>
-
-
-  <!-- =======================================================
+</div>
+<!-- =======================================================
        PAGE
        ======================================================= -->
-
-  <div class="page-container">
-
-    <!-- =====================================================
+<div class="page-container">
+<!-- =====================================================
          HEADER
          ===================================================== -->
-
-    <header class="app-header">
-
-      <div class="header-text">
-
-        <h1>
+<header class="app-header">
+<div class="header-text">
+<h1>
           Estimated Burden of Chronic Hepatitis B
         </h1>
-
-        <p class="subtitle">
+<p class="subtitle">
           Among included non-UK-born residents in England and Wales:
           Polaris prevalence estimates and Census 2021 data
         </p>
-
-        <p class="author">
-          <strong>Dr Alexander Scott</strong>
-          <br>
+<p class="author">
+<strong>Dr Alexander Scott</strong>
+<br/>
           Clinical Research Fellow, Infection Research Group,
           Hull University Teaching Hospitals
-          <br>
-          <a href="mailto:alexander.scott11@nhs.net">
+          <br/>
+<a href="mailto:alexander.scott11@nhs.net">
             alexander.scott11@nhs.net
           </a>
-        </p>
-
-      </div>
-
-      <div class="logos">
-
-        <img
-          src="www/research_group.png"
-          alt="Infection Research Group"
-        >
-
-        <img
-          src="www/hull_nhs.png"
-          alt="Hull University Teaching Hospitals NHS Trust"
-        >
-
-      </div>
-
-    </header>
-
-
-    <!-- =====================================================
+</p>
+</div>
+<div class="logos">
+<img alt="Infection Research Group" src="www/research_group.png"/>
+<img alt="Hull University Teaching Hospitals NHS Trust" src="www/hull_nhs.png"/>
+</div>
+</header>
+<!-- =====================================================
          MAIN NAVIGATION
          ===================================================== -->
-
-    <nav
-      class="main-tabs"
-      aria-label="Main navigation"
-    >
-
-      <button
-        type="button"
-        class="tab-button active"
-        data-tab="overview"
-      >
+<nav aria-label="Main navigation" class="main-tabs">
+<button class="tab-button active" data-tab="overview" type="button">
         Overview
       </button>
-
-      <button
-        type="button"
-        class="tab-button"
-        data-tab="map-tab"
-      >
+<button class="tab-button" data-tab="map-tab" type="button">
         Interactive Map
       </button>
-
-      <button
-        type="button"
-        class="tab-button"
-        data-tab="hotspots"
-      >
+<button class="tab-button" data-tab="hotspots" type="button">
         Hotspots
       </button>
-
-      <button
-        type="button"
-        class="tab-button"
-        data-tab="country-profiles"
-      >
+<button class="tab-button" data-tab="country-profiles" type="button">
         Country Profiles
       </button>
-
-      <button
-        type="button"
-        class="tab-button"
-        data-tab="local-authorities"
-      >
+<button class="tab-button" data-tab="local-authorities" type="button">
         Local Authorities
       </button>
-
-      
-      <button type="button" class="tab-button" data-tab="deprivation">Deprivation</button>
-
-      <button
-        type="button"
-        class="tab-button"
-        data-tab="data-tab"
-      >
+<button class="tab-button" data-tab="deprivation" type="button">Deprivation</button>
+<button class="tab-button" data-tab="data-tab" type="button">
         Data
       </button>
-
-      <button
-        type="button"
-        class="tab-button"
-        data-tab="methodology"
-      >
+<button class="tab-button" data-tab="methodology" type="button">
         Methodology
       </button>
-
-      <button
-        type="button"
-        class="tab-button"
-        data-tab="disclosures"
-      >
+<button class="tab-button" data-tab="disclosures" type="button">
         Disclosures
       </button>
-
-    </nav>
-
-
-    <!-- =====================================================
+</nav>
+<!-- =====================================================
          OVERVIEW
          ===================================================== -->
-
-    <section
-      id="overview"
-      class="tab-panel active"
-    >
-
-      <h2>
+<section class="tab-panel active" id="overview">
+<h2>
         Explore where modelled CHB burden is concentrated
       </h2>
-
-      <p class="text-section">
+<p class="text-section">
         This resource applies country-of-birth-specific chronic
         hepatitis B prevalence estimates to Census 2021 population
         counts. It allows exploration of geographic patterns and the
         populations contributing to those estimates.
       </p>
-
-
-      <div class="summary-grid">
-
-        <div class="summary-card">
-
-          <div class="summary-label">
+<div class="summary-grid">
+<div class="summary-card">
+<div class="summary-label">
             Expected CHB cases
           </div>
-
-          <div
-            id="overview-cases"
-            class="big-number"
-          >
+<div class="big-number" id="overview-cases">
             Loading...
           </div>
-
-        </div>
-
-
-        <div class="summary-card">
-
-          <div class="summary-label">
+</div>
+<div class="summary-card">
+<div class="summary-label">
             Included residents
           </div>
-
-          <div
-            id="overview-population"
-            class="big-number"
-          >
+<div class="big-number" id="overview-population">
             Loading...
           </div>
-
-        </div>
-
-
-        <div class="summary-card">
-
-          <div class="summary-label">
+</div>
+<div class="summary-card">
+<div class="summary-label">
             MSOAs modelled
           </div>
-
-          <div
-            id="overview-msoas"
-            class="big-number"
-          >
+<div class="big-number" id="overview-msoas">
             Loading...
           </div>
-
-        </div>
-
-
-        <div class="summary-card">
-
-          <div class="summary-label">
+</div>
+<div class="summary-card">
+<div class="summary-label">
             Country / regional groups
           </div>
-
-          <div
-            id="overview-countries-count"
-            class="big-number"
-          >
+<div class="big-number" id="overview-countries-count">
             Loading...
           </div>
-
-        </div>
-
-      </div>
-
-
-      <div class="button-row">
-
-        <button
-          type="button"
-          class="primary-button"
-          data-open-tab="map-tab"
-        >
+</div>
+</div>
+<div class="button-row">
+<button class="primary-button" data-open-tab="map-tab" type="button">
           Explore the map
         </button>
-
-        <button
-          type="button"
-          class="secondary-button"
-          data-open-tab="hotspots"
-        >
+<button class="secondary-button" data-open-tab="hotspots" type="button">
           View hotspots
         </button>
-
-        <button
-          type="button"
-          class="secondary-button"
-          data-open-tab="data-tab"
-        >
+<button class="secondary-button" data-open-tab="data-tab" type="button">
           Explore the data
         </button>
-
-      </div>
-
-
-      <hr>
-
-
-      <h3>
+</div>
+<hr/>
+<h3>
         Largest country-of-birth contributions
       </h3>
-
-      <div class="table-wrapper">
-
-        <table
-          id="overview-country-table"
-          class="display"
-        >
-
-          <thead>
-            <tr>
-              <th>Country of birth</th>
-              <th>Included population</th>
-              <th>Prevalence (%)</th>
-              <th>Expected CHB cases</th>
-            </tr>
-          </thead>
-
-          <tbody></tbody>
-
-        </table>
-
-      </div>
-
-
-      <h3>
+<div class="table-wrapper">
+<table class="display" id="overview-country-table">
+<thead>
+<tr>
+<th>Country of birth</th>
+<th>Included population</th>
+<th>Prevalence (%)</th>
+<th>Expected CHB cases</th>
+</tr>
+</thead>
+<tbody></tbody>
+</table>
+</div>
+<h3>
         Interpretation
       </h3>
-
-      <p class="text-section">
+<p class="text-section">
         These are modelled prevalent CHB cases rather than observed
         diagnoses or estimates of undiagnosed infection. The model
         does not include UK-born residents.
       </p>
-
-    </section>
-
-
-    <!-- =====================================================
+</section>
+<!-- =====================================================
          INTERACTIVE MAP
          ===================================================== -->
+<section class="tab-panel" id="map-tab">
+<div class="map-layout">
 
-    <section
-      id="map-tab"
-      class="tab-panel"
-    >
-
-      <div class="map-layout">
-
-        <aside class="map-sidebar">
-
-          <h3>
+<main class="map-main">
+<div class="summary-box" id="map-summary">
+            Loading map data...
+          </div>
+<div class="map-container">
+<div id="map"></div>
+<div class="map-loading" id="map-loading">
+<div class="loading-spinner"></div>
+<div class="loading-title">
+                Loading MSOA map...
+              </div>
+<div class="loading-message">
+                Calculating estimates and drawing the selected
+                MSOA polygons.
+              </div>
+</div>
+<details class="map-settings-dropdown" id="map-settings-dropdown"><summary>Map Settings</summary><div class="map-settings-content"><details class="map-settings-group" open=""><summary>MSOA finder</summary><div class="map-settings-group-body">
+<h3>
             Find MSOAs to display
           </h3>
-
-
-          <label for="authority-select">
+<label for="authority-select">
             MSOA name or code:
           </label>
-
-          <select
-            id="authority-select"
-            multiple
-          >
-          </select>
-
-
-          <p class="help-text">
+<select id="authority-select" multiple="">
+</select>
+<p class="help-text">
             Select one or more Local Authorities, then tick the
             individual MSOAs you want to display.
           </p>
-
-
-          <div class="button-row compact">
-
-            <button
-              type="button"
-              id="select-all-msoas"
-              class="secondary-button"
-            >
+<div class="button-row compact">
+<button class="secondary-button" id="select-all-msoas" type="button">
               Select all
             </button>
-
-            <button
-              type="button"
-              id="clear-all-msoas"
-              class="secondary-button"
-            >
+<button class="secondary-button" id="clear-all-msoas" type="button">
               Clear all
             </button>
-
-          </div>
-
-
-          <div
-            id="msoa-selection-summary"
-            class="selection-summary"
-          >
-          </div>
-
-
-          <div
-            id="msoa-checkbox-list"
-            class="checkbox-scroll"
-          >
-          </div>
-
-
-          <hr>
-
-
-          <label for="metric-select">
+</div>
+<div class="selection-summary" id="msoa-selection-summary">
+</div>
+<div class="checkbox-scroll" id="msoa-checkbox-list">
+</div>
+</div></details><details class="map-settings-group"><summary>Map metrics</summary><div class="map-settings-group-body">
+<label for="metric-select">
             Map metric:
           </label>
-
-          <select id="metric-select">
-
-            <option value="expected_cases">
+<select id="metric-select">
+<option value="expected_cases">
               Expected CHB cases
             </option>
-
-            <option value="selected_population">
+<option value="selected_population">
               Included country-of-birth population
             </option>
-
-            <option value="cases_per_1000">
+<option value="cases_per_1000">
               Cases per 1,000 included residents
             </option>
-
-          </select>
-
-
-          <label for="threshold-select">
+</select>
+<label for="threshold-select">
             Minimum expected CHB cases:
           </label>
-
-          <select id="threshold-select">
-
-            <option value="0">All</option>
-            <option value="5">5</option>
-            <option value="10">10</option>
-            <option value="20">20</option>
-            <option value="50">50</option>
-
-          </select>
-
-
-          <label for="top-n-select">
+<select id="threshold-select">
+<option value="0">All</option>
+<option value="5">5</option>
+<option value="10">10</option>
+<option value="20">20</option>
+<option value="50">50</option>
+</select>
+<label for="top-n-select">
             Highest-burden areas:
           </label>
-
-          <select id="top-n-select">
-
-            <option value="0">All</option>
-            <option value="500">Top 500</option>
-            <option value="250">Top 250</option>
-            <option value="100">Top 100</option>
-            <option value="50">Top 50</option>
-            <option value="20">Top 20</option>
-
-          </select>
-
-
-          <p class="help-text">
+<select id="top-n-select">
+<option value="0">All</option>
+<option value="500">Top 500</option>
+<option value="250">Top 250</option>
+<option value="100">Top 100</option>
+<option value="50">Top 50</option>
+<option value="20">Top 20</option>
+</select>
+<p class="help-text">
             Threshold and top-area filters use expected CHB cases
             regardless of the selected map metric.
           </p>
-
-
-          <hr>
-
-
-          <h3>
+</div></details><details class="map-settings-group"><summary>Country of birth</summary><div class="map-settings-group-body">
+<h3>
             Country of birth
           </h3>
-
-
-          <div class="button-row compact">
-
-            <button
-              type="button"
-              id="select-all-countries"
-              class="secondary-button"
-            >
+<div class="button-row compact">
+<button class="secondary-button" id="select-all-countries" type="button">
               Select all
             </button>
-
-            <button
-              type="button"
-              id="clear-all-countries"
-              class="secondary-button"
-            >
+<button class="secondary-button" id="clear-all-countries" type="button">
               Clear all
             </button>
-
-          </div>
-
-
-          <div
-            id="country-checkbox-list"
-            class="checkbox-scroll country-list"
-          >
-          </div>
-
-
-          <!-- =================================================
+</div>
+<div class="checkbox-scroll country-list" id="country-checkbox-list">
+</div>
+<!-- =================================================
                MAP APPEARANCE
 
                Default:
                Magma + reversed + continuous
                ================================================= -->
-
-          <div class="settings-panel">
-
-            <h3>
+</div></details><details class="map-settings-group"><summary>Map appearance</summary><div class="map-settings-group-body">
+<h3>
               Map appearance
             </h3>
-
-
-            <label for="palette-select">
+<label for="palette-select">
               Colours:
             </label>
-
-            <select id="palette-select">
-
-              <option value="YlOrRd">
+<select id="palette-select">
+<option value="YlOrRd">
                 Yellow to red
               </option>
-
-              <option value="viridis">
+<option value="viridis">
                 Viridis
               </option>
-
-              <option
-                value="magma"
-                selected
-              >
+<option selected="" value="magma">
                 Magma
               </option>
-
-              <option value="Blues">
+<option value="Blues">
                 Blue
               </option>
-
-              <option value="Greens">
+<option value="Greens">
                 Green
               </option>
-
-              <option value="Purples">
+<option value="Purples">
                 Purple
               </option>
-
-            </select>
-
-
-            <label class="inline-checkbox">
-
-              <input
-                id="reverse-palette"
-                type="checkbox"
-                checked
-              >
+</select>
+<label class="inline-checkbox">
+<input checked="" id="reverse-palette" type="checkbox"/>
 
               Reverse colours
 
             </label>
-
-
-            <label for="scale-type-select">
+<label for="scale-type-select">
               Colour scale:
             </label>
-
-            <select id="scale-type-select">
-
-              <option
-                value="continuous"
-                selected
-              >
+<select id="scale-type-select">
+<option selected="" value="continuous">
                 Continuous
               </option>
-
-              <option value="quantile">
+<option value="quantile">
                 Quantiles
               </option>
-
-              <option value="bins">
+<option value="bins">
                 Equal-width bands
               </option>
-
-            </select>
-
-
-            <label for="opacity-range">
+</select>
+<label for="opacity-range">
               Overlay opacity:
               <span id="opacity-value">0.8</span>
-            </label>
-
-            <input
-              id="opacity-range"
-              type="range"
-              min="0"
-              max="1"
-              value="0.8"
-              step="0.05"
-            >
-
-
-            <label for="border-range">
+</label>
+<input id="opacity-range" max="1" min="0" step="0.05" type="range" value="0.8"/>
+<label for="border-range">
               MSOA boundary thickness:
               <span id="border-value">0.1</span>
-            </label>
+</label>
+<input id="border-range" max="2" min="0" step="0.1" type="range" value="0.1"/>
 
-            <input
-              id="border-range"
-              type="range"
-              min="0"
-              max="2"
-              value="0.1"
-              step="0.1"
-            >
-
-          </div>
-
-        </aside>
-
-
-        <main class="map-main">
-
-          <div
-            id="map-summary"
-            class="summary-box"
-          >
-            Loading map data...
-          </div>
-
-
-          <div class="map-container">
-
-            <div id="map"></div>
-
-            <div
-              id="map-loading"
-              class="map-loading"
-            >
-
-              <div class="loading-spinner"></div>
-
-              <div class="loading-title">
-                Loading MSOA map...
-              </div>
-
-              <div class="loading-message">
-                Calculating estimates and drawing the selected
-                MSOA polygons.
-              </div>
-
-            </div>
-
-          </div>
-
-
-          <hr>
-
-
-          <h2>
+</div></details></div></details></div>
+<hr/>
+<h2>
             Selected MSOA profile
           </h2>
-
-
-          <div id="msoa-profile">
-
-            <p>
+<div id="msoa-profile">
+<p>
               Click a polygon to view its profile.
             </p>
-
-          </div>
-
-
-          <div class="two-column-grid">
-
-            <div>
-
-              <h3>
+</div>
+<div class="two-column-grid">
+<div>
+<h3>
                 Country-of-birth contributions
               </h3>
-
-              <div class="table-wrapper">
-
-                <table
-                  id="msoa-contributions-table"
-                  class="simple-table"
-                >
-
-                  <thead>
-                    <tr>
-                      <th>Country of birth</th>
-                      <th>Population</th>
-                      <th>Prevalence (%)</th>
-                      <th>Expected cases</th>
-                    </tr>
-                  </thead>
-
-                  <tbody></tbody>
-
-                </table>
-
-              </div>
-
-            </div>
-
-
-            <div>
-
-              <h3>
+<div class="table-wrapper">
+<table class="simple-table" id="msoa-contributions-table">
+<thead>
+<tr>
+<th>Country of birth</th>
+<th>Population</th>
+<th>Prevalence (%)</th>
+<th>Expected cases</th>
+</tr>
+</thead>
+<tbody></tbody>
+</table>
+</div>
+</div>
+<div>
+<h3>
                 Top country-of-birth contributions
               </h3>
-
-              <div
-                id="msoa-contribution-chart"
-                class="chart-container"
-              >
-              </div>
-
-            </div>
-
-          </div>
-
-        </main>
-
-      </div>
-
-    </section>
-
-
-    <!-- =====================================================
+<div class="chart-container" id="msoa-contribution-chart">
+</div>
+</div>
+</div>
+</main>
+</div>
+</section>
+<!-- =====================================================
          HOTSPOTS
          ===================================================== -->
-
-    <section
-      id="hotspots"
-      class="tab-panel"
-    >
-
-      <h2>
+<section class="tab-panel" id="hotspots">
+<h2>
         Highest-burden MSOAs
       </h2>
-
-      <p>
+<p>
         The table follows the selected countries, Local Authorities,
         selected MSOAs, minimum burden and top-area settings from
         the map.
       </p>
-
-
-      <button
-        type="button"
-        id="download-hotspots"
-        class="secondary-button"
-      >
+<button class="secondary-button" id="download-hotspots" type="button">
         Download hotspot results
       </button>
-
-
-      <div class="table-wrapper">
-
-        <table
-          id="hotspot-table"
-          class="display"
-        >
-
-          <thead>
-            <tr>
-              <th>MSOA name</th>
-              <th>MSOA code</th>
-              <th>Local Authority</th>
-              <th>National rank</th>
-              <th>Expected CHB cases</th>
-              <th>Included population</th>
-              <th>Cases per 1,000</th>
-              <th>Top contributors</th>
-            </tr>
-          </thead>
-
-          <tbody></tbody>
-
-        </table>
-
-      </div>
-
-    </section>
-
-
-    <!-- =====================================================
+<div class="table-wrapper">
+<table class="display" id="hotspot-table">
+<thead>
+<tr>
+<th>MSOA name</th>
+<th>MSOA code</th>
+<th>Local Authority</th>
+<th>National rank</th>
+<th>Expected CHB cases</th>
+<th>Included population</th>
+<th>Cases per 1,000</th>
+<th>Top contributors</th>
+</tr>
+</thead>
+<tbody></tbody>
+</table>
+</div>
+</section>
+<!-- =====================================================
          COUNTRY PROFILES
          ===================================================== -->
-
-    <section
-      id="country-profiles"
-      class="tab-panel"
-    >
-
-      <h2>
+<section class="tab-panel" id="country-profiles">
+<h2>
         Country-of-birth profiles
       </h2>
-
-
-      <label for="profile-country-select">
+<label for="profile-country-select">
         Country of birth:
       </label>
-
-      <select id="profile-country-select">
-      </select>
-
-
-      <div
-        id="country-profile-card"
-        class="profile-card"
-      >
-      </div>
-
-
-      <button
-        type="button"
-        id="view-country-map"
-        class="primary-button"
-      >
+<select id="profile-country-select">
+</select>
+<div class="profile-card" id="country-profile-card">
+</div>
+<button class="primary-button" id="view-country-map" type="button">
         View this country on the map
       </button>
-
-
-      <h3>
+<h3>
         Highest-burden MSOAs
       </h3>
-
-
-      <div class="table-wrapper">
-
-        <table
-          id="country-area-table"
-          class="display"
-        >
-
-          <thead>
-            <tr>
-              <th>MSOA name</th>
-              <th>MSOA code</th>
-              <th>Local Authority</th>
-              <th>Rank</th>
-              <th>Population</th>
-              <th>Expected CHB cases</th>
-            </tr>
-          </thead>
-
-          <tbody></tbody>
-
-        </table>
-
-      </div>
-
-
-      <button
-        type="button"
-        id="download-country-profile"
-        class="secondary-button"
-      >
+<div class="table-wrapper">
+<table class="display" id="country-area-table">
+<thead>
+<tr>
+<th>MSOA name</th>
+<th>MSOA code</th>
+<th>Local Authority</th>
+<th>Rank</th>
+<th>Population</th>
+<th>Expected CHB cases</th>
+</tr>
+</thead>
+<tbody></tbody>
+</table>
+</div>
+<button class="secondary-button" id="download-country-profile" type="button">
         Download country MSOA data
       </button>
-
-    </section>
-
-
-    <!-- =====================================================
+</section>
+<!-- =====================================================
          LOCAL AUTHORITIES
          ===================================================== -->
-
-    <section
-      id="local-authorities"
-      class="tab-panel"
-    >
-
-      <h2>
+<section class="tab-panel" id="local-authorities">
+<h2>
         Local Authority burden
       </h2>
-
-      <p>
+<p>
         Local Authorities are assigned using the supplied MSOA
         2021 to April 2023 Local Authority lookup.
       </p>
-
-
-      <button
-        type="button"
-        id="download-authorities"
-        class="secondary-button"
-      >
+<button class="secondary-button" id="download-authorities" type="button">
         Download Local Authority summary
       </button>
-
-
-      <div class="table-wrapper">
-
-        <table
-          id="authority-table"
-          class="display"
-        >
-
-          <thead>
-            <tr>
-              <th>Local Authority</th>
-              <th>Authority code</th>
-              <th>Rank</th>
-              <th>Included population</th>
-              <th>Expected CHB cases</th>
-              <th>Cases per 1,000 included residents</th>
-            </tr>
-          </thead>
-
-          <tbody></tbody>
-
-        </table>
-
-      </div>
-
-
-      <h3>
+<div class="table-wrapper">
+<table class="display" id="authority-table">
+<thead>
+<tr>
+<th>Local Authority</th>
+<th>Authority code</th>
+<th>Rank</th>
+<th>Included population</th>
+<th>Expected CHB cases</th>
+<th>Cases per 1,000 included residents</th>
+</tr>
+</thead>
+<tbody></tbody>
+</table>
+</div>
+<h3>
         Inspect a Local Authority
       </h3>
-
-
-      <label for="profile-authority-select">
+<label for="profile-authority-select">
         Local Authority:
       </label>
-
-      <select id="profile-authority-select">
-      </select>
-
-
-      <button
-        type="button"
-        id="view-authority-map"
-        class="primary-button"
-      >
+<select id="profile-authority-select">
+</select>
+<button class="primary-button" id="view-authority-map" type="button">
         View authority on map
       </button>
-
-
-      <h3>
+<h3>
         Country-of-birth contributors
       </h3>
-
-
-      <div class="table-wrapper">
-
-        <table
-          id="authority-contributions-table"
-          class="simple-table"
-        >
-
-          <thead>
-            <tr>
-              <th>Country of birth</th>
-              <th>Population</th>
-              <th>Expected CHB cases</th>
-            </tr>
-          </thead>
-
-          <tbody></tbody>
-
-        </table>
-
-      </div>
-
-
-      <h3>
+<div class="table-wrapper">
+<table class="simple-table" id="authority-contributions-table">
+<thead>
+<tr>
+<th>Country of birth</th>
+<th>Population</th>
+<th>Expected CHB cases</th>
+</tr>
+</thead>
+<tbody></tbody>
+</table>
+</div>
+<h3>
         MSOAs within this authority
       </h3>
-
-
-      <div class="table-wrapper">
-
-        <table
-          id="authority-msoa-table"
-          class="display"
-        >
-
-          <thead>
-            <tr>
-              <th>MSOA name</th>
-              <th>MSOA code</th>
-              <th>National rank</th>
-              <th>Included population</th>
-              <th>Expected CHB cases</th>
-            </tr>
-          </thead>
-
-          <tbody></tbody>
-
-        </table>
-
-      </div>
-
-    </section>
-
-
-    <!-- =====================================================
+<div class="table-wrapper">
+<table class="display" id="authority-msoa-table">
+<thead>
+<tr>
+<th>MSOA name</th>
+<th>MSOA code</th>
+<th>National rank</th>
+<th>Included population</th>
+<th>Expected CHB cases</th>
+</tr>
+</thead>
+<tbody></tbody>
+</table>
+</div>
+</section>
+<!-- =====================================================
          DATA
          ===================================================== -->
-
-
-    <!-- =====================================================
+<!-- =====================================================
          DEPRIVATION AND CHB BURDEN (ENGLAND)
          ===================================================== -->
-    <section id="deprivation" class="tab-panel" aria-label="Deprivation analysis">
-      <h2>Deprivation and estimated hepatitis B burden</h2>
-      <p class="text-section">Explore how modelled chronic hepatitis B burden varies across derived English MSOA deprivation deciles. Analyses use the currently selected countries of birth but include <strong>all English MSOAs</strong>, independently of the map's geographical, threshold and top-area filters.</p>
-      <div class="summary-grid">
-        <div class="summary-card"><div class="summary-label">English MSOAs analysed</div><div class="big-number" id="dep-msoas">Loading...</div></div>
-        <div class="summary-card"><div class="summary-label">Expected CHB cases in England</div><div class="big-number" id="dep-cases">Loading...</div></div>
-        <div class="summary-card"><div class="summary-label">Share of expected cases in most deprived 20% of MSOAs</div><div class="big-number" id="dep-share">Loading...</div></div>
-        <div class="summary-card"><div class="summary-label">Cases per 1,000 included residents</div><div class="big-number" id="dep-rate">Loading...</div></div>
-      </div>
-      <h3>Estimated CHB burden by deprivation decile</h3>
-      <div class="dep-carousel-controls" aria-label="Deprivation chart navigation">
-        <button type="button" id="dep-carousel-prev" aria-label="Previous chart">&#8249; Previous</button>
-        <div><strong id="dep-carousel-title">CHB rate by deprivation decile</strong><br><span id="dep-carousel-count" aria-live="polite">1 / 5</span></div>
-        <button type="button" id="dep-carousel-next" aria-label="Next chart">Next &#8250;</button>
-      </div>
-      <div id="dep-chart" class="dep-chart" aria-label="Interactive deprivation chart"></div>
-      <h3>Deprivation map</h3>
-      <label for="dep-map-mode">Map display:</label>
-      <select id="dep-map-mode">
-        <option value="decile">Derived MSOA IMD decile</option>
-        <option value="combined">CHB burden and deprivation combined</option>
-      </select>
-      <div id="dep-map" class="dep-map" aria-label="Interactive English deprivation map"></div>
-      <div id="dep-map-legend" class="dep-map-legend"></div>
-      <p id="dep-map-caption" class="help-text"></p>
-      <h3>Deprivation summary table</h3>
-      <div class="button-row"><button type="button" id="dep-download" class="secondary-button">Download deprivation summary CSV</button></div>
-      <div class="table-wrapper">
-        <table class="simple-table" id="dep-summary-table">
-          <thead><tr><th>Derived IMD decile</th><th>MSOAs</th><th>Included population</th><th>Expected CHB cases</th><th>Lower UI scenario</th><th>Upper UI scenario</th><th>Cases per 1,000</th><th>Cases per MSOA</th></tr></thead>
-          <tbody id="dep-table-body"></tbody>
-        </table>
-      </div>
-      <h3>Interpretation and limitations</h3>
-      <p class="text-section">The derived MSOA deciles rank English MSOAs by population-weighted mean IMD 2025 score. Decile 1 is most deprived; these are <strong>not official LSOA IMD deciles</strong>. Deprivation describes all residents of each MSOA, not specifically the non-UK-born population used in the CHB model. Wales is excluded because Welsh deprivation measures are not directly comparable.</p>
-      <p class="text-section">The CHB estimates are modelled, not observed diagnoses. Lower and upper figures apply published Polaris prevalence bounds to Census populations and are <strong>bounds-based scenarios, not formally propagated 95% uncertainty intervals</strong> for aggregate estimates. The combined map is descriptive and should not be interpreted as individual risk or causation.</p>
-    </section>
-
-    <section
-      id="data-tab"
-      class="tab-panel"
-    >
-
-      <h2>
+<section aria-label="Deprivation analysis" class="tab-panel" id="deprivation">
+<h2>Deprivation and estimated hepatitis B burden</h2>
+<p class="text-section">Explore how modelled chronic hepatitis B burden varies across derived English MSOA deprivation deciles. Analyses use the currently selected countries of birth but include <strong>all English MSOAs</strong>, independently of the map's geographical, threshold and top-area filters.</p>
+<div class="summary-grid">
+<div class="summary-card"><div class="summary-label">English MSOAs analysed</div><div class="big-number" id="dep-msoas">Loading...</div></div>
+<div class="summary-card"><div class="summary-label">Expected CHB cases in England</div><div class="big-number" id="dep-cases">Loading...</div></div>
+<div class="summary-card"><div class="summary-label">Share of expected cases in most deprived 20% of MSOAs</div><div class="big-number" id="dep-share">Loading...</div></div>
+<div class="summary-card"><div class="summary-label">Cases per 1,000 included residents</div><div class="big-number" id="dep-rate">Loading...</div></div>
+</div>
+<h3>Estimated CHB burden by deprivation decile</h3>
+<div aria-label="Deprivation chart navigation" class="dep-carousel-controls">
+<button aria-label="Previous chart" id="dep-carousel-prev" type="button">‹ Previous</button>
+<div><strong id="dep-carousel-title">CHB rate by deprivation decile</strong><br/><span aria-live="polite" id="dep-carousel-count">1 / 5</span></div>
+<button aria-label="Next chart" id="dep-carousel-next" type="button">Next ›</button>
+</div>
+<div aria-label="Interactive deprivation chart" class="dep-chart" id="dep-chart"></div>
+<h3>Deprivation map</h3>
+<label for="dep-map-mode">Map display:</label>
+<select id="dep-map-mode">
+<option value="decile">Derived MSOA IMD decile</option>
+<option value="combined">CHB burden and deprivation combined</option>
+</select>
+<div aria-label="Interactive English deprivation map" class="dep-map" id="dep-map"></div>
+<div class="dep-map-legend" id="dep-map-legend"></div>
+<p class="help-text" id="dep-map-caption"></p>
+<h3>Deprivation summary table</h3>
+<div class="button-row"><button class="secondary-button" id="dep-download" type="button">Download deprivation summary CSV</button></div>
+<div class="table-wrapper">
+<table class="simple-table" id="dep-summary-table">
+<thead><tr><th>Derived IMD decile</th><th>MSOAs</th><th>Included population</th><th>Expected CHB cases</th><th>Lower UI scenario</th><th>Upper UI scenario</th><th>Cases per 1,000</th><th>Cases per MSOA</th></tr></thead>
+<tbody id="dep-table-body"></tbody>
+</table>
+</div>
+<h3>Interpretation and limitations</h3>
+<p class="text-section">The derived MSOA deciles rank English MSOAs by population-weighted mean IMD 2025 score. Decile 1 is most deprived; these are <strong>not official LSOA IMD deciles</strong>. Deprivation describes all residents of each MSOA, not specifically the non-UK-born population used in the CHB model. Wales is excluded because Welsh deprivation measures are not directly comparable.</p>
+<p class="text-section">The CHB estimates are modelled, not observed diagnoses. Lower and upper figures apply published Polaris prevalence bounds to Census populations and are <strong>bounds-based scenarios, not formally propagated 95% uncertainty intervals</strong> for aggregate estimates. The combined map is descriptive and should not be interpreted as individual risk or causation.</p>
+</section>
+<section class="tab-panel" id="data-tab">
+<h2>
         Data
       </h2>
-
-
-      <div class="sub-tabs">
-
-        <button
-          type="button"
-          class="sub-tab-button active"
-          data-subtab="country-data"
-        >
+<div class="sub-tabs">
+<button class="sub-tab-button active" data-subtab="country-data" type="button">
           By country of birth
         </button>
-
-        <button
-          type="button"
-          class="sub-tab-button"
-          data-subtab="msoa-data"
-        >
+<button class="sub-tab-button" data-subtab="msoa-data" type="button">
           By MSOA
         </button>
-
-        <button
-          type="button"
-          class="sub-tab-button"
-          data-subtab="detail-data"
-        >
+<button class="sub-tab-button" data-subtab="detail-data" type="button">
           MSOA by country of birth
         </button>
-
-      </div>
-
-
-      <div
-        id="country-data"
-        class="sub-tab-panel active"
-      >
-
-        <p>
+</div>
+<div class="sub-tab-panel active" id="country-data">
+<p>
           This fixed national summary is independent of selections
           made on the map.
         </p>
-
-
-        <button
-          type="button"
-          id="download-country"
-          class="secondary-button"
-        >
+<button class="secondary-button" id="download-country" type="button">
           Download country table
         </button>
-
-
-        <div class="table-wrapper">
-
-          <table
-            id="country-data-table"
-            class="display"
-          >
-
-            <thead>
-              <tr>
-                <th>Country of birth</th>
-                <th>Population</th>
-                <th>Prevalence (%)</th>
-                <th>Expected CHB cases</th>
-              </tr>
-            </thead>
-
-            <tbody></tbody>
-
-          </table>
-
-        </div>
-
-      </div>
-
-
-      <div
-        id="msoa-data"
-        class="sub-tab-panel"
-      >
-
-        <p>
+<div class="table-wrapper">
+<table class="display" id="country-data-table">
+<thead>
+<tr>
+<th>Country of birth</th>
+<th>Population</th>
+<th>Prevalence (%)</th>
+<th>Expected CHB cases</th>
+</tr>
+</thead>
+<tbody></tbody>
+</table>
+</div>
+</div>
+<div class="sub-tab-panel" id="msoa-data">
+<p>
           All MSOAs using the currently selected countries.
           Map thresholds do not truncate this table.
         </p>
-
-
-        <button
-          type="button"
-          id="download-msoa"
-          class="secondary-button"
-        >
+<button class="secondary-button" id="download-msoa" type="button">
           Download MSOA table
         </button>
-
-
-        <div class="table-wrapper">
-
-          <table
-            id="msoa-data-table"
-            class="display"
-          >
-
-            <thead>
-              <tr>
-                <th>MSOA name</th>
-                <th>MSOA code</th>
-                <th>Local Authority</th>
-                <th>National rank</th>
-                <th>Included population</th>
-                <th>Expected CHB cases</th>
-                <th>Cases per 1,000 included residents</th>
-              </tr>
-            </thead>
-
-            <tbody></tbody>
-
-          </table>
-
-        </div>
-
-      </div>
-
-
-      <div
-        id="detail-data"
-        class="sub-tab-panel"
-      >
-
-        <p>
+<div class="table-wrapper">
+<table class="display" id="msoa-data-table">
+<thead>
+<tr>
+<th>MSOA name</th>
+<th>MSOA code</th>
+<th>Local Authority</th>
+<th>National rank</th>
+<th>Included population</th>
+<th>Expected CHB cases</th>
+<th>Cases per 1,000 included residents</th>
+</tr>
+</thead>
+<tbody></tbody>
+</table>
+</div>
+</div>
+<div class="sub-tab-panel" id="detail-data">
+<p>
           Underlying MSOA and country-of-birth records.
         </p>
-
-
-        <button
-          type="button"
-          id="download-detail"
-          class="secondary-button"
-        >
+<button class="secondary-button" id="download-detail" type="button">
           Download detailed table
         </button>
-
-
-        <div class="table-wrapper">
-
-          <table
-            id="detail-data-table"
-            class="display"
-          >
-
-            <thead>
-              <tr>
-                <th>MSOA name</th>
-                <th>MSOA code</th>
-                <th>Local Authority</th>
-                <th>Country of birth</th>
-                <th>Population</th>
-                <th>Prevalence (%)</th>
-                <th>Expected CHB cases</th>
-              </tr>
-            </thead>
-
-            <tbody></tbody>
-
-          </table>
-
-        </div>
-
-      </div>
-
-    </section>
-
-
-    <!-- =====================================================
+<div class="table-wrapper">
+<table class="display" id="detail-data-table">
+<thead>
+<tr>
+<th>MSOA name</th>
+<th>MSOA code</th>
+<th>Local Authority</th>
+<th>Country of birth</th>
+<th>Population</th>
+<th>Prevalence (%)</th>
+<th>Expected CHB cases</th>
+</tr>
+</thead>
+<tbody></tbody>
+</table>
+</div>
+</div>
+</section>
+<!-- =====================================================
          METHODOLOGY
          ===================================================== -->
-
-    <section
-      id="methodology"
-      class="tab-panel"
-    >
-
-      <div class="text-section">
-
-        <h2>
+<section class="tab-panel" id="methodology">
+<div class="text-section">
+<h2>
           Methodology
         </h2>
-
-
-        <h3>
+<h3>
           Calculation
         </h3>
-
-        <p>
-          <strong>
+<p>
+<strong>
             Expected CHB cases = country-of-birth population ×
             country-specific prevalence (%) / 100
           </strong>
-        </p>
-
-        <p>
+</p>
+<p>
           Country estimates are calculated independently and summed
           within each MSOA.
         </p>
-
-
-        <h3>
+<h3>
           Population and geographic coverage
         </h3>
-
-        <p>
+<p>
           The model describes included non-UK-born country-of-birth
           populations in England and Wales. It does not estimate total
           CHB burden in the whole resident population.
         </p>
-
-
-        <h3>
+<h3>
           Rates
         </h3>
-
-        <p>
+<p>
           Cases per 1,000 included residents use the population of
           the selected country-of-birth categories as the denominator.
         </p>
-
-
-        <h3>
+<h3>
           Local Authorities
         </h3>
-
-        <p>
+<p>
           MSOA 2021 geography is linked to April 2023 Local Authority
           geography using the supplied lookup.
         </p>
-
-
-        <h3>
+<h3>
           Interpretation
         </h3>
-
-        <p>
+<p>
           Outputs are modelled prevalent cases, not observed or
           diagnosed cases and not estimates of undiagnosed infection.
         </p>
-
-
-        <h3>Deprivation context (England only)</h3>
-        <p>English IMD 2025 is published at LSOA level. HepBMap calculates population-weighted mean IMD scores and derives equal-count English MSOA deciles from these scores. Decile 1 indicates the most deprived 10% of English MSOAs, not the official LSOA decile. The percentages living in the most deprived 10% or 20% of LSOAs describe all residents, not specifically non-UK-born residents. Welsh deprivation data are not directly comparable and are shown as unavailable.</p>
-        <p>The combined map identifies MSOAs with expected CHB burden in the highest quarter of currently displayed areas and/or derived MSOA deprivation deciles 1–2. It is descriptive, not an individual-level risk score or causal model.</p>
-        <h3>
+<h3>Deprivation context (England only)</h3>
+<p>English IMD 2025 is published at LSOA level. HepBMap calculates population-weighted mean IMD scores and derives equal-count English MSOA deciles from these scores. Decile 1 indicates the most deprived 10% of English MSOAs, not the official LSOA decile. The percentages living in the most deprived 10% or 20% of LSOAs describe all residents, not specifically non-UK-born residents. Welsh deprivation data are not directly comparable and are shown as unavailable.</p>
+<p>The combined map identifies MSOAs with expected CHB burden in the highest quarter of currently displayed areas and/or derived MSOA deprivation deciles 1–2. It is descriptive, not an individual-level risk score or causal model.</p>
+<h3>
           Important limitations
         </h3>
-
-        <ul>
-
-          <li>
+<ul>
+<li>
             Country-level prevalence may not equal prevalence among
             migrants living in England and Wales.
           </li>
-
-          <li>
+<li>
             Age, duration of residence, vaccination, diagnosis and
             treatment status are not explicitly modelled.
           </li>
-
-          <li>
+<li>
             No uncertainty intervals are currently presented.
           </li>
-
-          <li>
+<li>
             Use estimates for population-level planning and further
             assessment, not to infer infection in an individual.
           </li>
-
-        </ul>
-
-      </div>
-
-    </section>
-
-
-    <!-- =====================================================
+</ul>
+</div>
+</section>
+<!-- =====================================================
          DISCLOSURES
          ===================================================== -->
-
-    <section
-      id="disclosures"
-      class="tab-panel"
-    >
-
-      <div class="text-section">
-
-        <h2>
+<section class="tab-panel" id="disclosures">
+<div class="text-section">
+<h2>
           Disclosures
         </h2>
-
-
-        <h3>
+<h3>
           Authorship and contact
         </h3>
-
-        <p>
-          <strong>Dr Alexander Scott</strong>
-          <br>
+<p>
+<strong>Dr Alexander Scott</strong>
+<br/>
           Clinical Research Fellow, Infection Research Group,
           Hull University Teaching Hospitals
-          <br>
-          <a href="mailto:alexander.scott11@nhs.net">
+          <br/>
+<a href="mailto:alexander.scott11@nhs.net">
             alexander.scott11@nhs.net
           </a>
-        </p>
-
-
-        <h3>
+</p>
+<h3>
           Suggested citation
         </h3>
-
-        <div class="citation-box">
-
-          <p>
+<div class="citation-box">
+<p>
             Scott A, Easom N.
             <em>
               Estimated Burden of Chronic Hepatitis B: an interactive
@@ -1439,26 +794,16 @@
             </em>
             Hull University Teaching Hospitals NHS Trust; 2026.
           </p>
-
-        </div>
-
-
-        <h3>
+</div>
+<h3>
           Polaris Observatory
         </h3>
-
-        <p>
-          <a
-            href="https://cdafound.org/polaris/"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
+<p>
+<a href="https://cdafound.org/polaris/" rel="noopener noreferrer" target="_blank">
             Polaris Observatory - CDA Foundation
           </a>
-        </p>
-
-
-        <p>
+</p>
+<p>
           Polaris Observatory Collaborators.
           <em>
             Global prevalence, cascade of care, and prophylaxis
@@ -1467,105 +812,70 @@
           The Lancet Gastroenterology &amp; Hepatology.
           2023;8(10):879-907.
         </p>
-
-
-        <h3>
+<h3>
           Coding support
         </h3>
-
-        <p>
+<p>
           Microsoft 365 Copilot provided coding support for R,
           mapping, data processing and web presentation.
         </p>
-
-        <p>
+<p>
           The authors remain responsible for checking the inputs,
           calculations, interpretation and published application.
         </p>
-
-
-        <h3>
+<h3>
           Data sources
         </h3>
-
-        <ul>
-
-          <li>
+<ul>
+<li>
             ONS Census 2021 country-of-birth population data.
           </li>
-
-          <li>
+<li>
             Polaris Observatory CHB prevalence estimates.
           </li>
-
-          <li>
+<li>
             MSOA 2021 to April 2023 Local Authority lookup for
             England and Wales.
           </li>
-
-          <li>
+<li>
             OpenStreetMap background mapping.
           </li>
-
-        </ul>
-
-      </div>
-
-    </section>
-
-
-    <!-- =====================================================
+</ul>
+</div>
+</section>
+<!-- =====================================================
          FOOTER
          ===================================================== -->
-
-    <footer class="footer">
-
-      <strong>
+<footer class="footer">
+<strong>
         Produced and published by Dr Alexander Scott
       </strong>
-
-      <br>
-
-      <a href="mailto:alexander.scott11@nhs.net">
+<br/>
+<a href="mailto:alexander.scott11@nhs.net">
         alexander.scott11@nhs.net
       </a>
-
-    </footer>
-
-  </div>
-
-
-  <!-- =======================================================
+</footer>
+</div>
+<!-- =======================================================
        JAVASCRIPT LIBRARIES
        ======================================================= -->
-
-  <script
-    src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
-  ></script>
-
-  <script
-    src="https://cdn.jsdelivr.net/npm/tom-select@2.4.3/dist/js/tom-select.complete.min.js"
-  ></script>
-
-  <script
-    src="https://code.jquery.com/jquery-3.7.1.min.js"
-  ></script>
-
-  <script
-    src="https://cdn.datatables.net/2.3.5/js/dataTables.min.js"
-  ></script>
-
-
-  <!-- =======================================================
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/tom-select@2.4.3/dist/js/tom-select.complete.min.js"></script>
+<script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+<script src="https://cdn.datatables.net/2.3.5/js/dataTables.min.js"></script>
+<!-- =======================================================
        WEBSITE JAVASCRIPT
        ======================================================= -->
-
 <script src="app.js?v=20261121-5"></script>
 <script src="hepbmap_polaris_2022_integrated.js?v=5"></script>
 <script src="hepbmap_imd_2025.js?v=2"></script>
 <script src="hepbmap_deprivation_carousel.js?v=6"></script>
-<script src="hepbmap_ae_overlay.js?v=5"></script>
-<script src="hepbmap_ae_coverage_panel.js?v=1"></script>
-<script src="hepbmap_map_settings.js?v=1"></script>
-</body>
+<script>(function(){
+  const dropdown=document.getElementById('map-settings-dropdown');
+  if(!dropdown)return;
+  function refreshMap(){setTimeout(function(){if(window.map&&typeof window.map.invalidateSize==='function')window.map.invalidateSize();},150);}
+  dropdown.addEventListener('toggle',refreshMap);
+  document.addEventListener('pointerdown',function(e){if(dropdown.open&&!dropdown.contains(e.target))dropdown.open=false;});
+  document.addEventListener('keydown',function(e){if(e.key==='Escape'&&dropdown.open){dropdown.open=false;dropdown.querySelector('summary').focus();}});
+})();</script></body>
 </html>
