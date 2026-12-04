@@ -445,6 +445,8 @@
             <option value="cases_per_1000">
               Cases per 1,000 included residents
             </option>
+            <option value="imd_decile">IMD 2025 derived MSOA decile (England)</option>
+            <option value="chb_imd">CHB burden and deprivation (combined)</option>
 
           </select>
 
@@ -1280,6 +1282,9 @@
         </p>
 
 
+        <h3>Deprivation context (England only)</h3>
+        <p>English IMD 2025 is published at LSOA level. HepBMap calculates population-weighted mean IMD scores and derives equal-count English MSOA deciles from these scores. Decile 1 indicates the most deprived 10% of English MSOAs, not the official LSOA decile. The percentages living in the most deprived 10% or 20% of LSOAs describe all residents, not specifically non-UK-born residents. Welsh deprivation data are not directly comparable and are shown as unavailable.</p>
+        <p>The combined map identifies MSOAs with expected CHB burden in the highest quarter of currently displayed areas and/or derived MSOA deprivation deciles 1–2. It is descriptive, not an individual-level risk score or causal model.</p>
         <h3>
           Important limitations
         </h3>
@@ -1482,6 +1487,7 @@
 
 <script src="app.js?v=20261121-5"></script>
 <script src="hepbmap_polaris_2022_integrated.js?v=5"></script>
+<script src="hepbmap_imd_2025.js?v=1"></script>
 
 </body>
 </html>
