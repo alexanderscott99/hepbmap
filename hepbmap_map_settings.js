@@ -171,6 +171,27 @@
       const sidebar=[...tab.querySelectorAll('aside,.sidebar,.map-sidebar')].find(n=>!n.contains(map)&&!n.contains(box));
       if(sidebar){sidebar.style.display='none';}
     }
+     const mapLayout = map.parentElement;
+
+if (mapLayout) {
+  mapLayout.style.width = "100%";
+  mapLayout.style.maxWidth = "100%";
+  mapLayout.style.minWidth = "0";
+}
+
+const mapContainer = document.getElementById("map");
+
+if (mapContainer) {
+  mapContainer.style.width = "100%";
+  mapContainer.style.maxWidth = "100%";
+}
+
+setTimeout(() => {
+  if (state.map) {
+    state.map.invalidateSize();
+  }
+}, 200);
+
     installed=true;
     setTimeout(()=>{if(state.map)state.map.invalidateSize();},150);
     return true;
