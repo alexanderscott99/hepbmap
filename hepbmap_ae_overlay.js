@@ -43,22 +43,26 @@
   const safeText=value=>String(value??'');
   function attach() {
     if(box.isConnected)return;
-    // The metric selector lives in the narrow filter sidebar. Insert the
-    // overlay after its nearest sidebar section, never into the map canvas.
-    const select=document.getElementById('metric-select');
-    if(select){
-      const sidebar=select.closest('aside, .sidebar, .map-controls, .map-sidebar') || select.parentElement;
-      sidebar.appendChild(box);
-      return;
-    }
+    // Find the actual narrow column containing the country/geography filters,
+    // not the broad map pane containing the map-metric dropdown.
+    const authority=document.getElementById('authority-select');
+    const country=document.getElementById('country-checkbox-list');
+    const anchor=country || authority;
     const map=document.getElementById('map');
-    if(map){
-      const parent=map.parentElement;
-      if(parent && parent !== document.body){
-        box.style.maxWidth='280px';
-        parent.insertAdjacentElement('beforebegin',box);
-      }
+    if(!anchor || !map)return;
+    const mapTab=document.getElementById('map-tab');
+    if(!mapTab)return;
+    const mapRect=map.getBoundingClientRect();
+    // Walk up to the narrow sidebar ancestor; stop before the full map tab.
+    let sidebar=anchor.parentElement;
+    while(sidebar && sidebar.parentElement && sidebar.parentElement!==mapTab){
+      const parent=sidebar.parentElement;
+      if(parent.contains(map))break;
+      sidebar=parent;
     }
+    if(!sidebar || sidebar.contains(map))return;
+    box.style.cssText += ';width:100%;max-width:100%;min-width:0;box-sizing:border-box;';
+    sidebar.appendChild(box);
   }
   async function geocode(sites) {
     const missing=sites.filter(x=>!(Number.isFinite(x.latitude)&&Number.isFinite(x.longitude))&&x.postcode);
