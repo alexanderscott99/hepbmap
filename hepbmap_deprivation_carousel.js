@@ -218,10 +218,10 @@
         const dot=make("circle",{cx:sx(p.x),cy:sy(p.y),r:radius,fill:colour[p.d-1],"fill-opacity":.48,stroke:"none"},undefined,dots);
         interactive(dot,`${p.r.name} (${p.r.code})\nIMD score: ${fmt(p.x)}; derived decile ${p.d}\nRate: ${fmt(p.y)} per 1,000\nExpected cases: ${fmt(p.r.expectedCases)}\nIncluded population: ${fmt(p.r.population)}\nLower–upper scenarios: ${fmt(p.r.lowerCases)}–${fmt(p.r.upperCases)}`,sx(p.x),sy(p.y));
       }
-      // Transparent plot background handles drag-to-zoom. Double-click resets.
-      const hit=make("rect",{x:L,y:T,width:PW,height:PH,fill:"transparent",style:"cursor:crosshair"});
+      // Pan with drag and zoom around the pointer using the mouse wheel.
+      const hit=make("rect",{x:L,y:T,width:PW,height:PH,fill:"transparent",style:"cursor:grab;touch-action:none"});
       svg.insertBefore(hit,dots);
-      let start=null,selection=null;
+      let start=null, dragged=false;
       const coords=event=>{
         const rect=svg.getBoundingClientRect();
         return {x:Math.max(L,Math.min(L+PW,(event.clientX-rect.left)*W/rect.width)),
@@ -229,32 +229,51 @@
       };
       const fromX=px=>xmin+(px-L)/PW*(xmax-xmin);
       const fromY=py=>ymax-(py-T)/PH*(ymax-ymin);
+      const pan=(dx,dy)=>{
+        const xshift=dx/PW*(xmax-xmin);
+        const yshift=dy/PH*(ymax-ymin);
+        scatterView={xmin:xmin-xshift,xmax:xmax-xshift,
+          ymin:ymin+yshift,ymax:ymax+yshift};
+      };
       hit.addEventListener("pointerdown",event=>{
         if(event.button!==0)return;
-        start=coords(event);hit.setPointerCapture(event.pointerId);
-        selection=make("rect",{x:start.x,y:start.y,width:0,height:0,fill:"#818cf8","fill-opacity":.16,stroke:"#4f46e5","stroke-dasharray":"4 3"});
+        event.preventDefault();
+        start=coords(event);dragged=false;
+        hit.style.cursor="grabbing";
+        hit.setPointerCapture(event.pointerId);
       });
       hit.addEventListener("pointermove",event=>{
-        if(!start||!selection)return;
+        if(!start)return;
         const end=coords(event);
-        selection.setAttribute("x",Math.min(start.x,end.x));
-        selection.setAttribute("y",Math.min(start.y,end.y));
-        selection.setAttribute("width",Math.abs(end.x-start.x));
-        selection.setAttribute("height",Math.abs(end.y-start.y));
+        const dx=end.x-start.x,dy=end.y-start.y;
+        if(Math.abs(dx)+Math.abs(dy)>2)dragged=true;
+        // Move the points immediately while dragging; recompute axes on release.
+        dots.setAttribute("transform",`translate(${dx} ${dy})`);
       });
       hit.addEventListener("pointerup",event=>{
         if(!start)return;
-        const end=coords(event),dx=Math.abs(end.x-start.x),dy=Math.abs(end.y-start.y);
-        selection?.remove();selection=null;
-        if(dx>8&&dy>8){
-          const left=Math.min(start.x,end.x),right=Math.max(start.x,end.x);
-          const top=Math.min(start.y,end.y),bottom=Math.max(start.y,end.y);
-          scatterView={xmin:fromX(left),xmax:fromX(right),ymin:fromY(bottom),ymax:fromY(top)};
-          renderChart(lastSummary);
-        }
-        start=null;
+        const end=coords(event);
+        const dx=end.x-start.x,dy=end.y-start.y;
+        start=null;hit.style.cursor="grab";
+        if(dragged){pan(dx,dy);renderChart(lastSummary);}
+        else dots.removeAttribute("transform");
       });
-      hit.addEventListener("pointercancel",()=>{selection?.remove();selection=null;start=null;});
+      hit.addEventListener("pointercancel",()=>{
+        start=null;dragged=false;hit.style.cursor="grab";
+        dots.removeAttribute("transform");
+      });
+      svg.addEventListener("wheel",event=>{
+        const c=coords(event);
+        if(c.x<L||c.x>L+PW||c.y<T||c.y>T+PH)return;
+        event.preventDefault();
+        const factor=event.deltaY<0?.82:1.22;
+        const ax=fromX(c.x),ay=fromY(c.y);
+        scatterView={
+          xmin:ax+(xmin-ax)*factor,xmax:ax+(xmax-ax)*factor,
+          ymin:Math.max(0,ay+(ymin-ay)*factor),ymax:ay+(ymax-ay)*factor
+        };
+        renderChart(lastSummary);
+      },{passive:false});
       hit.addEventListener("dblclick",()=>{scatterView=null;renderChart(lastSummary);});
     }else if(mode.type==="concentration"){
       make("line",{x1:sx(0),y1:sy(0),x2:sx(100),y2:sy(100),stroke:"#94a3b8","stroke-dasharray":"5 5"});
@@ -280,7 +299,7 @@
     if(scatterMode){
       const controls=document.createElement("div");
       controls.className="dep-scatter-controls";
-      const label=document.createElement("span");label.textContent="Drag a rectangle to zoom · Double-click to reset";
+      const label=document.createElement("span");label.textContent="Drag to pan · Scroll to zoom · Double-click to reset";
       const zoomIn=document.createElement("button");zoomIn.type="button";zoomIn.textContent="Zoom +";
       const zoomOut=document.createElement("button");zoomOut.type="button";zoomOut.textContent="Zoom −";
       const reset=document.createElement("button");reset.type="button";reset.textContent="Reset view";
@@ -298,7 +317,7 @@
     shell.append(svg,tip);wrap.appendChild(shell);
     const note=document.createElement("p");note.className="help-text";
     note.textContent=mode.type==="box"?"Boxes show the interquartile range of MSOA rates, centre line is the median; whiskers mark the 5th–95th percentiles. These are spatial distributions, not Polaris uncertainty intervals.":
-      mode.type==="scatter"?"Each dot represents an English MSOA; size reflects included population. Use drag-to-zoom, the zoom buttons, or reset to explore individual MSOAs. Initial view caps the Y-axis at the 99th percentile.":
+      mode.type==="scatter"?"Each dot represents an English MSOA; size reflects included population. Drag to move the plot, scroll to zoom around the pointer, or use the zoom buttons. Initial view caps the Y-axis at the 99th percentile.":
       mode.type==="concentration"?"English MSOAs are ordered from most to least deprived. Dashed diagonal denotes equal burden per MSOA, not equal burden per resident.":
       mode.type==="rank"?"All English MSOAs are represented in 100 consecutive rank groups; each point shows the group aggregate.":
       "The shaded band represents lower and upper bounds-based scenarios, not a formally propagated 95% uncertainty interval. The Y-axis may be zoomed for clarity.";
