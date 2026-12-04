@@ -38,6 +38,22 @@
     rel="stylesheet"
     href="styles.css"
   >
+
+<style>
+  .dep-map {height:480px;min-height:320px;width:100%;border:1px solid #c9d3dc;border-radius:8px;margin-top:12px;}
+  .dep-map-legend {display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;margin:12px 0;font-size:12px;}
+  .dep-legend-item {display:inline-flex;align-items:center;gap:5px;}
+  .dep-legend-item i {display:inline-block;width:15px;height:15px;border:1px solid #999;}
+  .dep-chart {margin:12px 0 25px;max-width:100%;}
+  .dep-chart-row {display:grid;grid-template-columns:32px minmax(90px,1fr) minmax(120px,220px);gap:10px;align-items:center;margin:7px 0;font-size:12px;}
+  .dep-chart-label {font-weight:600;}
+  .dep-chart-track {height:20px;background:#eef1f5;border-radius:3px;overflow:hidden;}
+  .dep-chart-bar {height:100%;min-width:1px;border-radius:3px;}
+  .dep-chart-value {font-variant-numeric:tabular-nums;}
+  #deprivation select {max-width:100%;}
+  #dep-summary-table {width:100%;}
+  @media(max-width:600px){.dep-chart-row{grid-template-columns:22px minmax(70px,1fr) 125px;gap:5px;font-size:11px;}.dep-map{height:350px;}}
+</style>
 </head>
 
 <body>
@@ -166,6 +182,9 @@
       >
         Local Authorities
       </button>
+
+      
+      <button type="button" class="tab-button" data-tab="deprivation">Deprivation</button>
 
       <button
         type="button"
@@ -445,8 +464,6 @@
             <option value="cases_per_1000">
               Cases per 1,000 included residents
             </option>
-            <option value="imd_decile">IMD 2025 derived MSOA decile (England)</option>
-            <option value="chb_imd">CHB burden and deprivation (combined)</option>
 
           </select>
 
@@ -1027,6 +1044,48 @@
          DATA
          ===================================================== -->
 
+
+    <!-- =====================================================
+         DEPRIVATION AND CHB BURDEN (ENGLAND)
+         ===================================================== -->
+    <section id="deprivation" class="tab-panel" aria-label="Deprivation analysis">
+      <h2>Deprivation and estimated hepatitis B burden</h2>
+      <p class="text-section">Explore how modelled chronic hepatitis B burden varies across derived English MSOA deprivation deciles. Analyses use the currently selected countries of birth but include <strong>all English MSOAs</strong>, independently of the map's geographical, threshold and top-area filters.</p>
+      <div class="summary-grid">
+        <div class="summary-card"><div class="summary-label">English MSOAs analysed</div><div class="big-number" id="dep-msoas">Loading...</div></div>
+        <div class="summary-card"><div class="summary-label">Expected CHB cases in England</div><div class="big-number" id="dep-cases">Loading...</div></div>
+        <div class="summary-card"><div class="summary-label">Share of expected cases in most deprived 20% of MSOAs</div><div class="big-number" id="dep-share">Loading...</div></div>
+        <div class="summary-card"><div class="summary-label">Cases per 1,000 included residents</div><div class="big-number" id="dep-rate">Loading...</div></div>
+      </div>
+      <h3>Estimated CHB burden by deprivation decile</h3>
+      <label for="dep-chart-metric">Chart metric:</label>
+      <select id="dep-chart-metric">
+        <option value="cases">Total expected CHB cases</option>
+        <option value="rate">Expected cases per 1,000 included residents</option>
+      </select>
+      <div id="dep-chart" class="dep-chart" aria-live="polite"></div>
+      <h3>Deprivation map</h3>
+      <label for="dep-map-mode">Map display:</label>
+      <select id="dep-map-mode">
+        <option value="decile">Derived MSOA IMD decile</option>
+        <option value="combined">CHB burden and deprivation combined</option>
+      </select>
+      <div id="dep-map" class="dep-map" aria-label="Interactive English deprivation map"></div>
+      <div id="dep-map-legend" class="dep-map-legend"></div>
+      <p id="dep-map-caption" class="help-text"></p>
+      <h3>Deprivation summary table</h3>
+      <div class="button-row"><button type="button" id="dep-download" class="secondary-button">Download deprivation summary CSV</button></div>
+      <div class="table-wrapper">
+        <table class="simple-table" id="dep-summary-table">
+          <thead><tr><th>Derived IMD decile</th><th>MSOAs</th><th>Included population</th><th>Expected CHB cases</th><th>Lower UI scenario</th><th>Upper UI scenario</th><th>Cases per 1,000</th><th>Cases per MSOA</th></tr></thead>
+          <tbody id="dep-table-body"></tbody>
+        </table>
+      </div>
+      <h3>Interpretation and limitations</h3>
+      <p class="text-section">The derived MSOA deciles rank English MSOAs by population-weighted mean IMD 2025 score. Decile 1 is most deprived; these are <strong>not official LSOA IMD deciles</strong>. Deprivation describes all residents of each MSOA, not specifically the non-UK-born population used in the CHB model. Wales is excluded because Welsh deprivation measures are not directly comparable.</p>
+      <p class="text-section">The CHB estimates are modelled, not observed diagnoses. Lower and upper figures apply published Polaris prevalence bounds to Census populations and are <strong>bounds-based scenarios, not formally propagated 95% uncertainty intervals</strong> for aggregate estimates. The combined map is descriptive and should not be interpreted as individual risk or causation.</p>
+    </section>
+
     <section
       id="data-tab"
       class="tab-panel"
@@ -1487,7 +1546,9 @@
 
 <script src="app.js?v=20261121-5"></script>
 <script src="hepbmap_polaris_2022_integrated.js?v=5"></script>
-<script src="hepbmap_imd_2025.js?v=1"></script>
+<script src="hepbmap_imd_2025.js?v=2"></script>
+<script src="hepbmap_deprivation_tab.js?v=1"></script>
+
 
 </body>
 </html>
