@@ -82,17 +82,17 @@
     {title:"CHB rate by deprivation decile",type:"rate",x:"Derived IMD decile",y:"Expected cases per 1,000 included residents"},
     {title:"Total CHB burden by deprivation decile",type:"cases",x:"Derived IMD decile",y:"Expected CHB cases"},
     {title:"Average expected cases per MSOA",type:"average",x:"Derived IMD decile",y:"Expected cases per MSOA"},
-    {title:"Detailed deprivation rank gradient",type:"rank",x:"Derived MSOA deprivation rank group (most to least deprived)",y:"Expected cases per 1,000 included residents"},
-    {title:"Share of expected CHB burden",type:"share",x:"Derived IMD decile",y:"Percentage of total expected cases"}
+    {title:"CHB rate across the full deprivation ranking",type:"rank",x:"Derived MSOA rank percentile (most to least deprived)",y:"Expected cases per 1,000 included residents"},
+    {title:"Distribution of expected CHB burden",type:"share",x:"Derived IMD decile",y:"Percentage of total expected cases"}
   ];
   function rankGroups() {
     const rows=rowsForAnalysis().map(row=>({row,d:imd.get(String(row.code))}))
       .sort((a,b)=>a.d.imd_msoa_rank_derived-b.d.imd_msoa_rank_derived);
-    const count=Math.min(100,rows.length);
+    const count=Math.min(100,rows.length); // 100 bins spanning ALL ranked MSOAs
     const result=[];
     for(let i=0;i<count;i++) {
       const part=rows.slice(Math.floor(i*rows.length/count),Math.floor((i+1)*rows.length/count));
-      const g={decile:i+1,msoas:part.length,population:0,cases:0,lower:0,upper:0};
+      const g={decile:i+1,msoas:part.length,population:0,cases:0,lower:0,upper:0,rankStart:part[0]?.d.imd_msoa_rank_derived,rankEnd:part[part.length-1]?.d.imd_msoa_rank_derived};
       for(const {row} of part) {
         g.population+=row.population;g.cases+=row.expectedCases;
         g.lower+=Number.isFinite(row.lowerCases)?row.lowerCases:row.expectedCases;
@@ -113,55 +113,88 @@
     el("dep-carousel-count").textContent=`${chartIndex+1} / ${chartModes.length}`;
     const wrap=el("dep-chart");wrap.replaceChildren();
     const data=mode.type==="rank"?rankGroups():groups;
-    if(!data.length) {wrap.textContent="No English MSOA data available.";return;}
+    if(!data.length){wrap.textContent="No data available";return;}
     const totalCases=total(groups,"cases");
     const points=data.map(g=>({g,...chartValues(g,mode.type,totalCases)}));
-    const W=860,H=390,left=77,right=25,top=24,bottom=66;
-    const plotW=W-left-right,plotH=H-top-bottom;
-    const ymax=Math.max(1,...points.map(p=>p.upper))*1.08;
-    const x=i=>left+(points.length===1?plotW/2:i*plotW/(points.length-1));
-    const y=v=>top+plotH-Math.max(0,v)/ymax*plotH;
     const svgNS="http://www.w3.org/2000/svg";
+    const W=760,H=290,L=68,R=22,T=20,B=54;
+    const PW=W-L-R,PH=H-T-B;
+    const vals=points.flatMap(p=>[p.central,p.lower,p.upper]).filter(Number.isFinite);
+    const rawMin=Math.min(...vals),rawMax=Math.max(...vals);
+    const centralMin=Math.min(...points.map(p=>p.central));
+    const centralMax=Math.max(...points.map(p=>p.central));
+    // Zoom the rate/average charts to the actual range instead of forcing zero.
+    const zoomed=["rate","average","rank"].includes(mode.type);
+    const spread=Math.max((zoomed?centralMax-centralMin:rawMax-rawMin),Math.abs(centralMax)*.01,.001);
+    const minY=zoomed?Math.max(0,centralMin-spread*.22):0;
+    const maxY=(zoomed?centralMax:rawMax)+spread*.22;
+    const denom=Math.max(.00001,maxY-minY);
+    const x=i=>L+(points.length===1?PW/2:i*PW/(points.length-1));
+    const y=v=>T+PH-(Math.max(minY,Math.min(maxY,v))-minY)/denom*PH;
     const svg=document.createElementNS(svgNS,"svg");
-    svg.setAttribute("viewBox",`0 0 ${W} ${H}`);svg.setAttribute("role","img");
-    svg.setAttribute("aria-label",`${mode.title}; interactive chart with central estimates and lower and upper scenario bounds`);
-    svg.style.width="100%";svg.style.height="auto";
-    const make=(tag,attrs={},text)=>{
+    svg.setAttribute("viewBox",`0 0 ${W} ${H}`);
+    svg.setAttribute("role","img");
+    svg.setAttribute("aria-label",mode.title);
+    svg.style.cssText="width:100%;height:auto;display:block";
+    const make=(tag,attrs={},text,parent=svg)=>{
       const n=document.createElementNS(svgNS,tag);
       for(const [k,v] of Object.entries(attrs))n.setAttribute(k,String(v));
       if(text!==undefined)n.textContent=text;
-      svg.appendChild(n);return n;
+      parent.appendChild(n);return n;
     };
-    for(let i=0;i<=5;i++) {
-      const value=ymax*i/5,py=y(value);
-      make("line",{x1:left,y1:py,x2:W-right,y2:py,stroke:"#e3e8ef"});
-      make("text",{x:left-10,y:py+4,"text-anchor":"end",fill:"#4b5563","font-size":12},fmt(value));
+    for(let i=0;i<=4;i++){
+      const v=minY+(maxY-minY)*i/4,py=y(v);
+      make("line",{x1:L,y1:py,x2:W-R,y2:py,stroke:"#e2e8f0"});
+      make("text",{x:L-8,y:py+4,"text-anchor":"end","font-size":11,fill:"#475569"},fmt(v));
     }
-    make("line",{x1:left,y1:top,x2:left,y2:top+plotH,stroke:"#475569"});
-    make("line",{x1:left,y1:top+plotH,x2:W-right,y2:top+plotH,stroke:"#475569"});
-    const tickEvery=points.length>20?10:1;
+    make("line",{x1:L,y1:T,x2:L,y2:T+PH,stroke:"#475569"});
+    make("line",{x1:L,y1:T+PH,x2:W-R,y2:T+PH,stroke:"#475569"});
+    const step=points.length>20?10:1;
     points.forEach((p,i)=>{
-      if(i%tickEvery!==0&&i!==points.length-1)return;
-      make("text",{x:x(i),y:top+plotH+21,"text-anchor":"middle",fill:"#4b5563","font-size":12},String(p.g.decile));
+      if(i%step!==0&&i!==points.length-1)return;
+      make("text",{x:x(i),y:T+PH+18,"text-anchor":"middle","font-size":10,fill:"#475569"},String(p.g.decile));
     });
-    make("text",{x:left+plotW/2,y:H-9,"text-anchor":"middle",fill:"#334155","font-size":13},mode.x);
-    const band=points.map((p,i)=>`${x(i)},${y(p.upper)}`).join(" ")+" "+points.slice().reverse().map((p,j)=>`${x(points.length-1-j)},${y(p.lower)}`).join(" ");
-    make("polygon",{points:band,fill:"#7c3aed","fill-opacity":0.15});
-    make("polyline",{points:points.map((p,i)=>`${x(i)},${y(p.central)}`).join(" "),fill:"none",stroke:"#4f46e5","stroke-width":3,"stroke-linejoin":"round"});
-    const tooltip=document.createElement("div");tooltip.className="dep-chart-tooltip";
-    tooltip.setAttribute("aria-live","polite");
-    tooltip.textContent="Hover or focus a point for the estimates.";
-    const describe=p=>`${mode.type==="rank"?"Rank group":"IMD decile"} ${p.g.decile}: ${fmt(p.central)} ${mode.y.toLowerCase()}; lower ${fmt(p.lower)}, upper ${fmt(p.upper)}. Expected cases ${fmt(p.g.cases)}; included population ${fmt(p.g.population)}; ${p.g.msoas} MSOAs.`;
+    make("text",{x:L+PW/2,y:H-5,"text-anchor":"middle","font-size":12,fill:"#334155"},mode.x);
+    const path=points.map((p,i)=>`${x(i)},${y(p.central)}`).join(" ");
+    if(mode.type==="share"){
+      // Actual histogram for distribution of expected cases.
+      const barWidth=PW/points.length*.65;
+      points.forEach((p,i)=>make("rect",{x:x(i)-barWidth/2,y:y(p.central),width:barWidth,height:Math.max(0,y(minY)-y(p.central)),fill:"#6366f1",opacity:.85}));
+    }else{
+      const polygon=points.map((p,i)=>`${x(i)},${y(p.upper)}`).join(" ")+" "+points.slice().reverse().map((p,j)=>`${x(points.length-1-j)},${y(p.lower)}`).join(" ");
+      make("polygon",{points:polygon,fill:"#818cf8","fill-opacity":.20});
+      make("polyline",{points:path,fill:"none",stroke:"#4338ca","stroke-width":2.4,"stroke-linejoin":"round"});
+    }
+    const shell=document.createElement("div");
+    shell.style.cssText="position:relative;max-width:780px;margin:0 auto";
+    const tip=document.createElement("div");
+    tip.className="dep-floating-tip";
+    tip.style.cssText="display:none;position:absolute;z-index:5;pointer-events:none;background:#fff;color:#172033;border:1px solid #a5b4fc;border-radius:8px;box-shadow:0 4px 16px #0002;padding:9px 11px;font-size:12px;line-height:1.5;max-width:220px;min-width:150px";
+    const describe=p=>`${mode.type==="rank"?`Rank group ${p.g.decile} (MSOA ranks ${p.g.rankStart}–${p.g.rankEnd})`:`IMD decile ${p.g.decile}`}
+Central: ${fmt(p.central)}
+Lower: ${fmt(p.lower)}
+Upper: ${fmt(p.upper)}
+Expected cases: ${fmt(p.g.cases)}
+MSOAs: ${p.g.msoas}`;
+    const show=(p,i)=>{
+      tip.textContent=describe(p);
+      tip.style.whiteSpace="pre-line";
+      tip.style.display="block";
+      // Position adjacent to the actual plotted point, within the chart.
+      const px=x(i)/W*100;
+      tip.style.left=`${Math.min(70,Math.max(5,px))}%`;
+      tip.style.top=`${Math.max(0,y(p.central)/H*100-24)}%`;
+    };
     points.forEach((p,i)=>{
-      const dot=make("circle",{cx:x(i),cy:y(p.central),r:points.length>20?3.5:5,fill:"#4f46e5",stroke:"#fff","stroke-width":1.2,tabindex:0,role:"button","aria-label":describe(p)});
-      const show=()=>{tooltip.textContent=describe(p);dot.setAttribute("r",points.length>20?5:7);};
-      const hide=()=>dot.setAttribute("r",points.length>20?3.5:5);
-      dot.addEventListener("mouseenter",show);dot.addEventListener("focus",show);
-      dot.addEventListener("mouseleave",hide);dot.addEventListener("blur",hide);
+      const dot=make("circle",{cx:x(i),cy:y(p.central),r:points.length>20?3:4.5,fill:"#4338ca",stroke:"#fff","stroke-width":1,tabindex:0,role:"button","aria-label":describe(p).replaceAll("\n",", ")});
+      dot.addEventListener("mouseenter",()=>show(p,i));
+      dot.addEventListener("focus",()=>show(p,i));
+      dot.addEventListener("mouseleave",()=>tip.style.display="none");
+      dot.addEventListener("blur",()=>tip.style.display="none");
     });
-    wrap.append(svg,tooltip);
+    shell.append(svg,tip);wrap.appendChild(shell);
     const note=document.createElement("p");note.className="help-text";
-    note.textContent="Line connects observed decile/group aggregates without smoothing. Shaded area shows lower–upper bounds-based scenarios, not a formally propagated 95% uncertainty interval.";
+    note.textContent=mode.type==="rank"?"All ranked English MSOAs are included, aggregated into 100 consecutive rank-percentile groups. Hover to see the actual rank span.":"Hover or focus each point for estimates. The y-axis is zoomed for clarity where appropriate; uncertainty bands may be clipped. Bounds are scenarios, not a formally propagated 95% uncertainty interval.";
     wrap.appendChild(note);
   }
   function getMapRow(code) {return state.nationalSummary.find(r=>String(r.code)===code);}
