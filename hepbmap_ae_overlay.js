@@ -42,27 +42,39 @@
   for(const button of [isoButton,isoClear])button.style.cssText='width:100%;max-width:100%;box-sizing:border-box;white-space:normal;padding:7px 8px';
   const safeText=value=>String(value??'');
   function attach() {
-    if(box.isConnected)return;
-    // Find the actual narrow column containing the country/geography filters,
-    // not the broad map pane containing the map-metric dropdown.
-    const authority=document.getElementById('authority-select');
-    const country=document.getElementById('country-checkbox-list');
-    const anchor=country || authority;
+    if (box.isConnected) return;
+    // Full-width layout: controls belong inside the Map Settings dropdown.
+    const settings=document.querySelector('#map-tab .map-settings-content');
+    if(settings){
+      let group=document.getElementById('ae-settings-group');
+      if(!group){
+        group=document.createElement('details');
+        group.id='ae-settings-group';
+        group.className='map-settings-group';
+        const heading=document.createElement('summary');
+        heading.textContent='A&E departments and driving times';
+        const body=document.createElement('div');
+        body.className='map-settings-group-body';
+        group.append(heading,body);
+        settings.appendChild(group);
+      }
+      group.querySelector('.map-settings-group-body').appendChild(box);
+      box.style.margin='0';
+      box.style.border='0';
+      box.style.padding='0';
+      return;
+    }
+    // Legacy layout fallback: attach beside existing geography controls.
+    const anchor=document.getElementById('country-checkbox-list') || document.getElementById('authority-select');
     const map=document.getElementById('map');
     if(!anchor || !map)return;
-    const mapTab=document.getElementById('map-tab');
-    if(!mapTab)return;
-    const mapRect=map.getBoundingClientRect();
-    // Walk up to the narrow sidebar ancestor; stop before the full map tab.
     let sidebar=anchor.parentElement;
-    while(sidebar && sidebar.parentElement && sidebar.parentElement!==mapTab){
+    while(sidebar && sidebar.parentElement && sidebar.parentElement.id!=='map-tab'){
       const parent=sidebar.parentElement;
       if(parent.contains(map))break;
       sidebar=parent;
     }
-    if(!sidebar || sidebar.contains(map))return;
-    box.style.cssText += ';width:100%;max-width:100%;min-width:0;box-sizing:border-box;';
-    sidebar.appendChild(box);
+    if(sidebar && !sidebar.contains(map))sidebar.appendChild(box);
   }
   async function geocode(sites) {
     const missing=sites.filter(x=>!(Number.isFinite(x.latitude)&&Number.isFinite(x.longitude))&&x.postcode);
