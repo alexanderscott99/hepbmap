@@ -45,7 +45,42 @@
 .dep-scatter-controls button{border:1px solid #aab6c6;border-radius:6px;padding:6px 10px;background:#f8fafc;color:#1e293b;cursor:pointer}
 .dep-scatter-controls button:focus-visible{outline:3px solid #2563eb}
 </style>
-</head>
+<style id="hepbmap-map-layout-overrides">/* ============================================================
+   HEPBMAP FULL-WIDTH MAP AND OVERLAY SETTINGS (2026-12-04)
+   ============================================================ */
+#map-tab .map-layout {display:block !important; width:100%; min-width:0;}
+#map-tab .map-main {display:block; width:100%; min-width:0;}
+#map-tab .map-container {position:relative; width:100%; min-width:0;}
+#map-tab #map {width:100% !important;}
+#map-tab .map-settings-dropdown {
+  position:absolute; top:12px; right:12px; z-index:1200;
+  width:min(370px,calc(100% - 24px));
+  border:1px solid #bdcbd9; border-radius:8px;
+  background:#fff; box-shadow:0 4px 16px rgba(0,0,0,.16);
+  font-size:14px;
+}
+#map-tab .map-settings-dropdown > summary {
+  list-style:none; cursor:pointer; background:#005eb8; color:#fff;
+  border-radius:7px; padding:11px 14px; font-weight:700;
+}
+#map-tab .map-settings-dropdown > summary::-webkit-details-marker {display:none;}
+#map-tab .map-settings-dropdown > summary::after {content:' ▾'; float:right;}
+#map-tab .map-settings-dropdown[open] > summary {border-radius:7px 7px 0 0;}
+#map-tab .map-settings-dropdown[open] > summary::after {content:' ▴';}
+#map-tab .map-settings-content {max-height:min(510px,65vh);overflow-y:auto;overscroll-behavior:contain;padding:10px;background:#fff;border-radius:0 0 7px 7px;}
+#map-tab .map-settings-group {border:1px solid #dbe3ea;border-radius:6px;margin-bottom:8px;background:#fff;}
+#map-tab .map-settings-group > summary {cursor:pointer; padding:10px 12px; font-weight:700; background:#f3f7fb; color:#003d78;}
+#map-tab .map-settings-group-body {padding:10px 12px 14px;}
+#map-tab .map-settings-group-body h3:first-child {display:none;}
+#map-tab .map-settings-group-body label {margin-top:10px;}
+#map-tab .map-settings-group-body select {max-width:100%;}
+#map-tab .map-settings-group-body .settings-panel {margin:0;padding:0;background:transparent;}
+#map-tab .map-settings-dropdown summary:focus-visible {outline:3px solid #ffb81c;outline-offset:2px;}
+@media(max-width:600px){
+  #map-tab .map-settings-dropdown {top:8px;right:8px;width:min(340px,calc(100% - 16px));}
+  #map-tab .map-settings-content {max-height:55vh;}
+}
+</style></head>
 <body>
 <!-- =======================================================
        LOADING SCREEN
@@ -210,7 +245,6 @@
          ===================================================== -->
 <section class="tab-panel" id="map-tab">
 <div class="map-layout">
-
 <main class="map-main">
 <div class="summary-box" id="map-summary">
             Loading map data...
@@ -369,7 +403,6 @@
               <span id="border-value">0.1</span>
 </label>
 <input id="border-range" max="2" min="0" step="0.1" type="range" value="0.1"/>
-
 </div></details></div></details></div>
 <hr/>
 <h2>
@@ -869,7 +902,7 @@
 <script src="app.js?v=20261121-5"></script>
 <script src="hepbmap_polaris_2022_integrated.js?v=5"></script>
 <script src="hepbmap_imd_2025.js?v=2"></script>
-<script src="hepbmap_deprivation_carousel.js?v=6"></script>
+<script src="hepbmap_deprivation_carousel.js?v=6"></script><script src="hepbmap_ae_overlay.js?v=20261204"></script><script src="hepbmap_ae_coverage_panel.js?v=20261204"></script><script src="hepbmap_unified_map_controls.js?v=20261204"></script><script src="hepbmap_map_settings.js?v=20261204"></script>
 <script>(function(){
   const dropdown=document.getElementById('map-settings-dropdown');
   if(!dropdown)return;
