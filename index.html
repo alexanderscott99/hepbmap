@@ -54,6 +54,17 @@
   #dep-summary-table {width:100%;}
   @media(max-width:600px){.dep-chart-row{grid-template-columns:22px minmax(70px,1fr) 125px;gap:5px;font-size:11px;}.dep-map{height:350px;}}
 </style>
+<style>
+.dep-carousel-controls{display:flex;justify-content:space-between;align-items:center;gap:12px;text-align:center;margin:15px 0;}
+.dep-carousel-controls button{border:1px solid #aab6c6;background:#f8fafc;color:#1e293b;border-radius:7px;padding:10px 14px;cursor:pointer;font:inherit;}
+.dep-carousel-controls button:hover{background:#e9eff7;}
+.dep-carousel-controls button:focus-visible{outline:3px solid #2563eb;outline-offset:2px;}
+.dep-carousel-controls>div{flex:1;min-width:0;}
+.dep-chart-tooltip{border:1px solid #d6dce7;background:#f8fafc;border-radius:6px;padding:10px 12px;font-size:13px;min-height:38px;}
+.dep-chart svg circle{cursor:pointer;}
+.dep-chart svg circle:focus{outline:none;stroke:#111827;stroke-width:3;}
+@media(max-width:480px){.dep-carousel-controls{gap:5px}.dep-carousel-controls button{padding:8px 6px;font-size:12px}.dep-carousel-controls strong{font-size:12px}}
+</style>
 </head>
 
 <body>
@@ -1058,12 +1069,12 @@
         <div class="summary-card"><div class="summary-label">Cases per 1,000 included residents</div><div class="big-number" id="dep-rate">Loading...</div></div>
       </div>
       <h3>Estimated CHB burden by deprivation decile</h3>
-      <label for="dep-chart-metric">Chart metric:</label>
-      <select id="dep-chart-metric">
-        <option value="cases">Total expected CHB cases</option>
-        <option value="rate">Expected cases per 1,000 included residents</option>
-      </select>
-      <div id="dep-chart" class="dep-chart" aria-live="polite"></div>
+      <div class="dep-carousel-controls" aria-label="Deprivation chart navigation">
+        <button type="button" id="dep-carousel-prev" aria-label="Previous chart">&#8249; Previous</button>
+        <div><strong id="dep-carousel-title">CHB rate by deprivation decile</strong><br><span id="dep-carousel-count" aria-live="polite">1 / 5</span></div>
+        <button type="button" id="dep-carousel-next" aria-label="Next chart">Next &#8250;</button>
+      </div>
+      <div id="dep-chart" class="dep-chart" aria-label="Interactive deprivation chart"></div>
       <h3>Deprivation map</h3>
       <label for="dep-map-mode">Map display:</label>
       <select id="dep-map-mode">
@@ -1547,7 +1558,7 @@
 <script src="app.js?v=20261121-5"></script>
 <script src="hepbmap_polaris_2022_integrated.js?v=5"></script>
 <script src="hepbmap_imd_2025.js?v=2"></script>
-<script src="hepbmap_deprivation_tab.js?v=1"></script>
+<script src="hepbmap_deprivation_tab.js?v=2"></script>
 
 
 </body>

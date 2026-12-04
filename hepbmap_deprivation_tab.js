@@ -6,6 +6,7 @@
   let imd = new Map();
   let map = null, polygons = null, mapMode = "decile";
   let lastSummary = [];
+  let chartIndex = 0;
   const fmt = n => Number.isFinite(n) ? formatNumber(n) : "N/A";
   const colour = ["#67000d","#a50f15","#cb181d","#ef3b2c","#fb6a4a","#fc9272","#fcbba1","#fee0d2","#fff5f0","#f7fbff"];
   const combo = ["#d9d9d9","#4575b4","#d95f0e","#762a83"];
@@ -77,31 +78,91 @@
     renderChart(groups);
     if (map) drawMap();
   }
+  const chartModes = [
+    {title:"CHB rate by deprivation decile",type:"rate",x:"Derived IMD decile",y:"Expected cases per 1,000 included residents"},
+    {title:"Total CHB burden by deprivation decile",type:"cases",x:"Derived IMD decile",y:"Expected CHB cases"},
+    {title:"Average expected cases per MSOA",type:"average",x:"Derived IMD decile",y:"Expected cases per MSOA"},
+    {title:"Detailed deprivation rank gradient",type:"rank",x:"Derived MSOA deprivation rank group (most to least deprived)",y:"Expected cases per 1,000 included residents"},
+    {title:"Share of expected CHB burden",type:"share",x:"Derived IMD decile",y:"Percentage of total expected cases"}
+  ];
+  function rankGroups() {
+    const rows=rowsForAnalysis().map(row=>({row,d:imd.get(String(row.code))}))
+      .sort((a,b)=>a.d.imd_msoa_rank_derived-b.d.imd_msoa_rank_derived);
+    const count=Math.min(100,rows.length);
+    const result=[];
+    for(let i=0;i<count;i++) {
+      const part=rows.slice(Math.floor(i*rows.length/count),Math.floor((i+1)*rows.length/count));
+      const g={decile:i+1,msoas:part.length,population:0,cases:0,lower:0,upper:0};
+      for(const {row} of part) {
+        g.population+=row.population;g.cases+=row.expectedCases;
+        g.lower+=Number.isFinite(row.lowerCases)?row.lowerCases:row.expectedCases;
+        g.upper+=Number.isFinite(row.upperCases)?row.upperCases:row.expectedCases;
+      }
+      result.push(g);
+    }
+    return result;
+  }
+  function chartValues(g,type,totalCases) {
+    const divisor=type==="rate"||type==="rank" ? g.population/1000 : type==="average" ? g.msoas : type==="share" ? totalCases/100 : 1;
+    const factor=divisor>0?1/divisor:0;
+    return {central:g.cases*factor,lower:g.lower*factor,upper:g.upper*factor};
+  }
   function renderChart(groups) {
-    const metric = el("dep-chart-metric").value;
-    const rate = metric==="rate";
-    const vals = groups.map(g=>rate?(g.population?g.cases/g.population*1000:0):g.cases);
-    const maximum = Math.max(1,...vals);
-    const wrap = el("dep-chart");
-    wrap.replaceChildren();
-    const legend = document.createElement("p");
-    legend.className="help-text";
-    legend.textContent=rate ? "Expected CHB cases per 1,000 included residents. Interval bars are bounds-based scenarios." : "Total expected CHB cases. Interval bars are bounds-based scenarios.";
-    wrap.appendChild(legend);
-    groups.forEach((g,i)=>{
-      const row=document.createElement("div");row.className="dep-chart-row";
-      const label=document.createElement("span");label.textContent=String(g.decile);label.className="dep-chart-label";
-      const track=document.createElement("div");track.className="dep-chart-track";
-      const bar=document.createElement("div");bar.className="dep-chart-bar";bar.style.width=`${vals[i]/maximum*100}%`;
-      bar.style.background=colour[i];
-      const low=rate?(g.population?g.lower/g.population*1000:0):g.lower;
-      const high=rate?(g.population?g.upper/g.population*1000:0):g.upper;
-      bar.title=`Decile ${g.decile}: ${fmt(vals[i])} (${fmt(low)}–${fmt(high)})`;
-      track.appendChild(bar);
-      const value=document.createElement("span");value.className="dep-chart-value";
-      value.textContent=`${fmt(vals[i])} (${fmt(low)}–${fmt(high)})`;
-      row.append(label,track,value);wrap.appendChild(row);
+    const mode=chartModes[chartIndex];
+    el("dep-carousel-title").textContent=mode.title;
+    el("dep-carousel-count").textContent=`${chartIndex+1} / ${chartModes.length}`;
+    const wrap=el("dep-chart");wrap.replaceChildren();
+    const data=mode.type==="rank"?rankGroups():groups;
+    if(!data.length) {wrap.textContent="No English MSOA data available.";return;}
+    const totalCases=total(groups,"cases");
+    const points=data.map(g=>({g,...chartValues(g,mode.type,totalCases)}));
+    const W=860,H=390,left=77,right=25,top=24,bottom=66;
+    const plotW=W-left-right,plotH=H-top-bottom;
+    const ymax=Math.max(1,...points.map(p=>p.upper))*1.08;
+    const x=i=>left+(points.length===1?plotW/2:i*plotW/(points.length-1));
+    const y=v=>top+plotH-Math.max(0,v)/ymax*plotH;
+    const svgNS="http://www.w3.org/2000/svg";
+    const svg=document.createElementNS(svgNS,"svg");
+    svg.setAttribute("viewBox",`0 0 ${W} ${H}`);svg.setAttribute("role","img");
+    svg.setAttribute("aria-label",`${mode.title}; interactive chart with central estimates and lower and upper scenario bounds`);
+    svg.style.width="100%";svg.style.height="auto";
+    const make=(tag,attrs={},text)=>{
+      const n=document.createElementNS(svgNS,tag);
+      for(const [k,v] of Object.entries(attrs))n.setAttribute(k,String(v));
+      if(text!==undefined)n.textContent=text;
+      svg.appendChild(n);return n;
+    };
+    for(let i=0;i<=5;i++) {
+      const value=ymax*i/5,py=y(value);
+      make("line",{x1:left,y1:py,x2:W-right,y2:py,stroke:"#e3e8ef"});
+      make("text",{x:left-10,y:py+4,"text-anchor":"end",fill:"#4b5563","font-size":12},fmt(value));
+    }
+    make("line",{x1:left,y1:top,x2:left,y2:top+plotH,stroke:"#475569"});
+    make("line",{x1:left,y1:top+plotH,x2:W-right,y2:top+plotH,stroke:"#475569"});
+    const tickEvery=points.length>20?10:1;
+    points.forEach((p,i)=>{
+      if(i%tickEvery!==0&&i!==points.length-1)return;
+      make("text",{x:x(i),y:top+plotH+21,"text-anchor":"middle",fill:"#4b5563","font-size":12},String(p.g.decile));
     });
+    make("text",{x:left+plotW/2,y:H-9,"text-anchor":"middle",fill:"#334155","font-size":13},mode.x);
+    const band=points.map((p,i)=>`${x(i)},${y(p.upper)}`).join(" ")+" "+points.slice().reverse().map((p,j)=>`${x(points.length-1-j)},${y(p.lower)}`).join(" ");
+    make("polygon",{points:band,fill:"#7c3aed","fill-opacity":0.15});
+    make("polyline",{points:points.map((p,i)=>`${x(i)},${y(p.central)}`).join(" "),fill:"none",stroke:"#4f46e5","stroke-width":3,"stroke-linejoin":"round"});
+    const tooltip=document.createElement("div");tooltip.className="dep-chart-tooltip";
+    tooltip.setAttribute("aria-live","polite");
+    tooltip.textContent="Hover or focus a point for the estimates.";
+    const describe=p=>`${mode.type==="rank"?"Rank group":"IMD decile"} ${p.g.decile}: ${fmt(p.central)} ${mode.y.toLowerCase()}; lower ${fmt(p.lower)}, upper ${fmt(p.upper)}. Expected cases ${fmt(p.g.cases)}; included population ${fmt(p.g.population)}; ${p.g.msoas} MSOAs.`;
+    points.forEach((p,i)=>{
+      const dot=make("circle",{cx:x(i),cy:y(p.central),r:points.length>20?3.5:5,fill:"#4f46e5",stroke:"#fff","stroke-width":1.2,tabindex:0,role:"button","aria-label":describe(p)});
+      const show=()=>{tooltip.textContent=describe(p);dot.setAttribute("r",points.length>20?5:7);};
+      const hide=()=>dot.setAttribute("r",points.length>20?3.5:5);
+      dot.addEventListener("mouseenter",show);dot.addEventListener("focus",show);
+      dot.addEventListener("mouseleave",hide);dot.addEventListener("blur",hide);
+    });
+    wrap.append(svg,tooltip);
+    const note=document.createElement("p");note.className="help-text";
+    note.textContent="Line connects observed decile/group aggregates without smoothing. Shaded area shows lower–upper bounds-based scenarios, not a formally propagated 95% uncertainty interval.";
+    wrap.appendChild(note);
   }
   function getMapRow(code) {return state.nationalSummary.find(r=>String(r.code)===code);}
   function drawMap() {
@@ -161,7 +222,8 @@
     refresh();
   };
   document.addEventListener("DOMContentLoaded",()=>{
-    el("dep-chart-metric")?.addEventListener("change",refresh);
+    el("dep-carousel-prev")?.addEventListener("click",()=>{chartIndex=(chartIndex+chartModes.length-1)%chartModes.length;renderChart(lastSummary);});
+    el("dep-carousel-next")?.addEventListener("click",()=>{chartIndex=(chartIndex+1)%chartModes.length;renderChart(lastSummary);});
     el("dep-map-mode")?.addEventListener("change",event=>{mapMode=event.target.value;drawMap();});
     el("dep-download")?.addEventListener("click",download);
     document.querySelector('[data-tab="deprivation"]')?.addEventListener("click",()=>{
