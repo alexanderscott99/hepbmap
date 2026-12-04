@@ -8,8 +8,8 @@
     #map .leaflet-top.leaflet-right { z-index: 1200 !important; }
     #map .ae-right-wrapper { z-index: 1201 !important; }
     #map .leaflet-bottom.leaflet-right { z-index: 400 !important; }
-    #hepbmap-ae-control.ae-right-panel {width: min(390px, calc(100vw - 40px)) !important;
-      max-width:min(390px, calc(100vw - 40px)) !important;max-height:75vh;overflow:auto;
+    #hepbmap-ae-control.ae-right-panel {width: min(480px, calc(100vw - 40px)) !important;
+      max-width:min(480px, calc(100vw - 40px)) !important;max-height:75vh;overflow:auto;
       background:#fff;color:#1f2937;box-sizing:border-box;}
     #hepbmap-ae-control .hb-section {border:1px solid #d6dee8;border-radius:8px;margin:7px 0;background:#fff;}
     #hepbmap-ae-control .hb-section > summary {cursor:pointer;font-weight:650;padding:11px 12px;background:#f1f5f9;list-style-position:inside;}
