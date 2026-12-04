@@ -79,11 +79,12 @@
     if (map) drawMap();
   }
   const chartModes = [
-    {title:"CHB rate by deprivation decile",type:"rate",x:"Derived IMD decile",y:"Expected cases per 1,000 included residents"},
-    {title:"Total CHB burden by deprivation decile",type:"cases",x:"Derived IMD decile",y:"Expected CHB cases"},
-    {title:"Average expected cases per MSOA",type:"average",x:"Derived IMD decile",y:"Expected cases per MSOA"},
-    {title:"CHB rate across the full deprivation ranking",type:"rank",x:"Derived MSOA rank percentile (most to least deprived)",y:"Expected cases per 1,000 included residents"},
-    {title:"Distribution of expected CHB burden",type:"share",x:"Derived IMD decile",y:"Percentage of total expected cases"}
+    {title:"CHB rate by deprivation",type:"rate",x:"Derived IMD decile",y:"Expected cases per 1,000 included residents"},
+    {title:"Total CHB burden by deprivation",type:"cases",x:"Derived IMD decile",y:"Expected CHB cases"},
+    {title:"MSOA-level CHB rate distributions",type:"box",x:"Derived IMD decile",y:"Expected cases per 1,000 included residents"},
+    {title:"MSOA-level burden and deprivation",type:"scatter",x:"Population-weighted IMD score",y:"Expected cases per 1,000 included residents"},
+    {title:"Cumulative CHB burden by deprivation",type:"concentration",x:"Cumulative percentage of English MSOAs, most to least deprived",y:"Cumulative percentage of expected CHB cases"},
+    {title:"CHB rate across the full deprivation ranking",type:"rank",x:"MSOA deprivation rank percentile",y:"Expected cases per 1,000 included residents"}
   ];
   function rankGroups() {
     const rows=rowsForAnalysis().map(row=>({row,d:imd.get(String(row.code))}))
@@ -112,89 +113,130 @@
     el("dep-carousel-title").textContent=mode.title;
     el("dep-carousel-count").textContent=`${chartIndex+1} / ${chartModes.length}`;
     const wrap=el("dep-chart");wrap.replaceChildren();
-    const data=mode.type==="rank"?rankGroups():groups;
-    if(!data.length){wrap.textContent="No data available";return;}
-    const totalCases=total(groups,"cases");
-    const points=data.map(g=>({g,...chartValues(g,mode.type,totalCases)}));
     const svgNS="http://www.w3.org/2000/svg";
-    const W=760,H=290,L=68,R=22,T=20,B=54;
-    const PW=W-L-R,PH=H-T-B;
-    const vals=points.flatMap(p=>[p.central,p.lower,p.upper]).filter(Number.isFinite);
-    const rawMin=Math.min(...vals),rawMax=Math.max(...vals);
-    const centralMin=Math.min(...points.map(p=>p.central));
-    const centralMax=Math.max(...points.map(p=>p.central));
-    // Zoom the rate/average charts to the actual range instead of forcing zero.
-    const zoomed=["rate","average","rank"].includes(mode.type);
-    const spread=Math.max((zoomed?centralMax-centralMin:rawMax-rawMin),Math.abs(centralMax)*.01,.001);
-    const minY=zoomed?Math.max(0,centralMin-spread*.22):0;
-    const maxY=(zoomed?centralMax:rawMax)+spread*.22;
-    const denom=Math.max(.00001,maxY-minY);
-    const x=i=>L+(points.length===1?PW/2:i*PW/(points.length-1));
-    const y=v=>T+PH-(Math.max(minY,Math.min(maxY,v))-minY)/denom*PH;
+    const W=760,H=310,L=72,R=24,T=22,B=57,PW=W-L-R,PH=H-T-B;
     const svg=document.createElementNS(svgNS,"svg");
     svg.setAttribute("viewBox",`0 0 ${W} ${H}`);
-    svg.setAttribute("role","img");
-    svg.setAttribute("aria-label",mode.title);
+    svg.setAttribute("role","img");svg.setAttribute("aria-label",mode.title);
     svg.style.cssText="width:100%;height:auto;display:block";
+    const shell=document.createElement("div");shell.style.cssText="position:relative;max-width:780px;margin:auto";
+    const tip=document.createElement("div");
+    tip.className="dep-floating-tip";
+    tip.style.cssText="display:none;position:absolute;z-index:5;pointer-events:none;background:#fff;color:#172033;border:1px solid #a5b4fc;border-radius:8px;box-shadow:0 4px 16px #0002;padding:9px 11px;font-size:12px;line-height:1.5;max-width:230px;white-space:pre-line";
     const make=(tag,attrs={},text,parent=svg)=>{
-      const n=document.createElementNS(svgNS,tag);
-      for(const [k,v] of Object.entries(attrs))n.setAttribute(k,String(v));
-      if(text!==undefined)n.textContent=text;
-      parent.appendChild(n);return n;
+      const node=document.createElementNS(svgNS,tag);
+      for(const [k,v] of Object.entries(attrs))node.setAttribute(k,String(v));
+      if(text!==undefined)node.textContent=text;
+      parent.appendChild(node);return node;
     };
+    function popup(text,px,py){
+      tip.textContent=text;tip.style.display="block";
+      tip.style.left=`${Math.min(70,Math.max(2,px/W*100))}%`;
+      tip.style.top=`${Math.max(0,py/H*100-25)}%`;
+    }
+    function interactive(node,text,px,py){
+      node.setAttribute("tabindex","0");node.setAttribute("role","button");
+      node.setAttribute("aria-label",text.replaceAll("\n",", "));
+      node.addEventListener("mouseenter",()=>popup(text,px,py));
+      node.addEventListener("focus",()=>popup(text,px,py));
+      node.addEventListener("mouseleave",()=>tip.style.display="none");
+      node.addEventListener("blur",()=>tip.style.display="none");
+    }
+    const rows=rowsForAnalysis();
+    const totalCases=total(groups,"cases");
+    let points=[], xmin=0,xmax=10,ymin=0,ymax=1;
+    const quantile=(values,q)=>calculateQuantile(values,q);
+    if(mode.type==="box"){
+      for(let d=1;d<=10;d++){
+        const values=rows.filter(r=>imd.get(String(r.code))?.imd_msoa_decile_derived===d && r.population>0)
+          .map(r=>r.expectedCases/r.population*1000).filter(Number.isFinite).sort((a,b)=>a-b);
+        if(values.length)points.push({d,n:values.length,q1:quantile(values,.25),med:quantile(values,.5),q3:quantile(values,.75),lo:quantile(values,.05),hi:quantile(values,.95)});
+      }
+      xmin=.5;xmax=10.5;ymin=0;ymax=Math.max(1,...points.map(p=>p.hi))*1.08;
+    }else if(mode.type==="scatter"){
+      points=rows.filter(r=>r.population>0 && Number.isFinite(imd.get(String(r.code))?.imd_mean_score))
+        .map(r=>({r,x:imd.get(String(r.code)).imd_mean_score,y:r.expectedCases/r.population*1000,d:imd.get(String(r.code)).imd_msoa_decile_derived}));
+      xmin=Math.min(...points.map(p=>p.x));xmax=Math.max(...points.map(p=>p.x));
+      // Show all points, but cap the visible Y-axis at the 99th percentile.
+      const ys=points.map(p=>p.y).sort((a,b)=>a-b);
+      ymax=Math.max(1,quantile(ys,.99)*1.1);
+    }else if(mode.type==="concentration"){
+      const ordered=rows.slice().sort((a,b)=>imd.get(String(a.code)).imd_msoa_rank_derived-imd.get(String(b.code)).imd_msoa_rank_derived);
+      let cumulative=0;
+      points=[{x:0,y:0,cases:0,n:0}];
+      ordered.forEach((r,i)=>{cumulative+=r.expectedCases;points.push({x:(i+1)/ordered.length*100,y:totalCases>0?cumulative/totalCases*100:0,cases:cumulative,n:i+1});});
+      xmin=0;xmax=100;ymin=0;ymax=100;
+    }else{
+      const data=mode.type==="rank"?rankGroups():groups;
+      points=data.map(g=>({g,...chartValues(g,mode.type,totalCases)}));
+      xmin=1;xmax=points.length;
+      const vals=points.map(p=>p.central);
+      const lo=Math.min(...vals),hi=Math.max(...vals),spread=Math.max(hi-lo,hi*.01,.001);
+      const zoomed=mode.type!=="cases";
+      ymin=zoomed?Math.max(0,lo-spread*.22):0;
+      ymax=(zoomed?hi:Math.max(...points.map(p=>p.upper)))+spread*.22;
+    }
+    if(!points.length){wrap.textContent="No data available for this chart.";return;}
+    const sx=v=>L+(v-xmin)/Math.max(.00001,xmax-xmin)*PW;
+    const sy=v=>T+PH-(Math.max(ymin,Math.min(ymax,v))-ymin)/Math.max(.00001,ymax-ymin)*PH;
     for(let i=0;i<=4;i++){
-      const v=minY+(maxY-minY)*i/4,py=y(v);
+      const v=ymin+(ymax-ymin)*i/4,py=sy(v);
       make("line",{x1:L,y1:py,x2:W-R,y2:py,stroke:"#e2e8f0"});
-      make("text",{x:L-8,y:py+4,"text-anchor":"end","font-size":11,fill:"#475569"},fmt(v));
+      make("text",{x:L-9,y:py+4,"text-anchor":"end","font-size":11,fill:"#475569"},fmt(v));
     }
     make("line",{x1:L,y1:T,x2:L,y2:T+PH,stroke:"#475569"});
     make("line",{x1:L,y1:T+PH,x2:W-R,y2:T+PH,stroke:"#475569"});
-    const step=points.length>20?10:1;
-    points.forEach((p,i)=>{
-      if(i%step!==0&&i!==points.length-1)return;
-      make("text",{x:x(i),y:T+PH+18,"text-anchor":"middle","font-size":10,fill:"#475569"},String(p.g.decile));
-    });
-    make("text",{x:L+PW/2,y:H-5,"text-anchor":"middle","font-size":12,fill:"#334155"},mode.x);
-    const path=points.map((p,i)=>`${x(i)},${y(p.central)}`).join(" ");
-    if(mode.type==="share"){
-      // Actual histogram for distribution of expected cases.
-      const barWidth=PW/points.length*.65;
-      points.forEach((p,i)=>make("rect",{x:x(i)-barWidth/2,y:y(p.central),width:barWidth,height:Math.max(0,y(minY)-y(p.central)),fill:"#6366f1",opacity:.85}));
-    }else{
-      const polygon=points.map((p,i)=>`${x(i)},${y(p.upper)}`).join(" ")+" "+points.slice().reverse().map((p,j)=>`${x(points.length-1-j)},${y(p.lower)}`).join(" ");
-      make("polygon",{points:polygon,fill:"#818cf8","fill-opacity":.20});
-      make("polyline",{points:path,fill:"none",stroke:"#4338ca","stroke-width":2.4,"stroke-linejoin":"round"});
+    const ticks=mode.type==="scatter"?5:mode.type==="concentration"?5:mode.type==="rank"?10:9;
+    for(let i=0;i<=ticks;i++){
+      const v=xmin+(xmax-xmin)*i/ticks;
+      make("text",{x:sx(v),y:T+PH+20,"text-anchor":"middle","font-size":10,fill:"#475569"},mode.type==="scatter"?fmt(v):String(Math.round(v)));
     }
-    const shell=document.createElement("div");
-    shell.style.cssText="position:relative;max-width:780px;margin:0 auto";
-    const tip=document.createElement("div");
-    tip.className="dep-floating-tip";
-    tip.style.cssText="display:none;position:absolute;z-index:5;pointer-events:none;background:#fff;color:#172033;border:1px solid #a5b4fc;border-radius:8px;box-shadow:0 4px 16px #0002;padding:9px 11px;font-size:12px;line-height:1.5;max-width:220px;min-width:150px";
-    const describe=p=>`${mode.type==="rank"?`Rank group ${p.g.decile} (MSOA ranks ${p.g.rankStart}–${p.g.rankEnd})`:`IMD decile ${p.g.decile}`}
-Central: ${fmt(p.central)}
-Lower: ${fmt(p.lower)}
-Upper: ${fmt(p.upper)}
-Expected cases: ${fmt(p.g.cases)}
-MSOAs: ${p.g.msoas}`;
-    const show=(p,i)=>{
-      tip.textContent=describe(p);
-      tip.style.whiteSpace="pre-line";
-      tip.style.display="block";
-      // Position adjacent to the actual plotted point, within the chart.
-      const px=x(i)/W*100;
-      tip.style.left=`${Math.min(70,Math.max(5,px))}%`;
-      tip.style.top=`${Math.max(0,y(p.central)/H*100-24)}%`;
-    };
-    points.forEach((p,i)=>{
-      const dot=make("circle",{cx:x(i),cy:y(p.central),r:points.length>20?3:4.5,fill:"#4338ca",stroke:"#fff","stroke-width":1,tabindex:0,role:"button","aria-label":describe(p).replaceAll("\n",", ")});
-      dot.addEventListener("mouseenter",()=>show(p,i));
-      dot.addEventListener("focus",()=>show(p,i));
-      dot.addEventListener("mouseleave",()=>tip.style.display="none");
-      dot.addEventListener("blur",()=>tip.style.display="none");
-    });
+    make("text",{x:L+PW/2,y:H-5,"text-anchor":"middle","font-size":11,fill:"#334155"},mode.x);
+    if(mode.type==="box"){
+      points.forEach(p=>{
+        const x=sx(p.d),width=PW/10*.52;
+        make("line",{x1:x,y1:sy(p.lo),x2:x,y2:sy(p.hi),stroke:"#4338ca","stroke-width":2});
+        make("line",{x1:x-width*.25,y1:sy(p.lo),x2:x+width*.25,y2:sy(p.lo),stroke:"#4338ca"});
+        make("line",{x1:x-width*.25,y1:sy(p.hi),x2:x+width*.25,y2:sy(p.hi),stroke:"#4338ca"});
+        const rect=make("rect",{x:x-width/2,y:sy(p.q3),width,height:Math.max(1,sy(p.q1)-sy(p.q3)),fill:"#a5b4fc",stroke:"#4338ca"});
+        make("line",{x1:x-width/2,y1:sy(p.med),x2:x+width/2,y2:sy(p.med),stroke:"#312e81","stroke-width":3});
+        interactive(rect,`IMD decile ${p.d}\nMSOAs with nonzero population: ${p.n}\nMedian: ${fmt(p.med)} per 1,000\nIQR: ${fmt(p.q1)}–${fmt(p.q3)}\n5th–95th percentile: ${fmt(p.lo)}–${fmt(p.hi)}`,x,sy(p.med));
+      });
+    }else if(mode.type==="scatter"){
+      // One point per MSOA, using a capped radius so densely populated areas remain visible.
+      for(const p of points){
+        const radius=2+Math.min(5,Math.sqrt(p.r.population)/24);
+        const dot=make("circle",{cx:sx(p.x),cy:sy(p.y),r:radius,fill:colour[p.d-1],"fill-opacity":.48,stroke:"none"});
+        interactive(dot,`${p.r.name} (${p.r.code})\nIMD score: ${fmt(p.x)}; derived decile ${p.d}\nRate: ${fmt(p.y)} per 1,000\nExpected cases: ${fmt(p.r.expectedCases)}\nIncluded population: ${fmt(p.r.population)}\nLower–upper scenarios: ${fmt(p.r.lowerCases)}–${fmt(p.r.upperCases)}`,sx(p.x),sy(p.y));
+      }
+    }else if(mode.type==="concentration"){
+      make("line",{x1:sx(0),y1:sy(0),x2:sx(100),y2:sy(100),stroke:"#94a3b8","stroke-dasharray":"5 5"});
+      // 6,856 vertices remain in the path; tooltips sampled at every ~1% for usability.
+      make("polyline",{points:points.map(p=>`${sx(p.x)},${sy(p.y)}`).join(" "),fill:"none",stroke:"#4338ca","stroke-width":2.6});
+      const step=Math.max(1,Math.floor((points.length-1)/100));
+      points.forEach((p,i)=>{
+        if(i%step && i!==points.length-1)return;
+        const dot=make("circle",{cx:sx(p.x),cy:sy(p.y),r:3.5,fill:"#4338ca",stroke:"#fff"});
+        interactive(dot,`${fmt(p.x)}% of MSOAs (most deprived first)\n${fmt(p.y)}% of modelled CHB cases\nCumulative expected cases: ${fmt(p.cases)}\nMSOAs included: ${p.n}`,sx(p.x),sy(p.y));
+      });
+    }else{
+      const x=i=>sx(i+1);
+      const band=points.map((p,i)=>`${x(i)},${sy(p.upper)}`).join(" ")+" "+points.slice().reverse().map((p,j)=>`${x(points.length-1-j)},${sy(p.lower)}`).join(" ");
+      make("polygon",{points:band,fill:"#818cf8","fill-opacity":.20});
+      make("polyline",{points:points.map((p,i)=>`${x(i)},${sy(p.central)}`).join(" "),fill:"none",stroke:"#4338ca","stroke-width":2.5});
+      points.forEach((p,i)=>{
+        const dot=make("circle",{cx:x(i),cy:sy(p.central),r:points.length>20?3:5,fill:"#4338ca",stroke:"#fff"});
+        const name=mode.type==="rank"?`Rank group ${p.g.decile} (ranks ${p.g.rankStart}–${p.g.rankEnd})`:`IMD decile ${p.g.decile}`;
+        interactive(dot,`${name}\nCentral: ${fmt(p.central)}\nLower: ${fmt(p.lower)}\nUpper: ${fmt(p.upper)}\nExpected cases: ${fmt(p.g.cases)}\nIncluded population: ${fmt(p.g.population)}\nMSOAs: ${p.g.msoas}`,x(i),sy(p.central));
+      });
+    }
     shell.append(svg,tip);wrap.appendChild(shell);
     const note=document.createElement("p");note.className="help-text";
-    note.textContent=mode.type==="rank"?"All ranked English MSOAs are included, aggregated into 100 consecutive rank-percentile groups. Hover to see the actual rank span.":"Hover or focus each point for estimates. The y-axis is zoomed for clarity where appropriate; uncertainty bands may be clipped. Bounds are scenarios, not a formally propagated 95% uncertainty interval.";
+    note.textContent=mode.type==="box"?"Boxes show the interquartile range of MSOA rates, centre line is the median; whiskers mark the 5th–95th percentiles. These are spatial distributions, not Polaris uncertainty intervals.":
+      mode.type==="scatter"?"Each dot represents an English MSOA; size reflects included population. Rates with extreme values may be clipped by the 99th-percentile Y-axis for readability.":
+      mode.type==="concentration"?"English MSOAs are ordered from most to least deprived. Dashed diagonal denotes equal burden per MSOA, not equal burden per resident.":
+      mode.type==="rank"?"All English MSOAs are represented in 100 consecutive rank groups; each point shows the group aggregate.":
+      "The shaded band represents lower and upper bounds-based scenarios, not a formally propagated 95% uncertainty interval. The Y-axis may be zoomed for clarity.";
     wrap.appendChild(note);
   }
   function getMapRow(code) {return state.nationalSummary.find(r=>String(r.code)===code);}
