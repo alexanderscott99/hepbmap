@@ -1,0 +1,803 @@
+[
+  {
+    "name": "Barnet Hospital",
+    "postcode": "EN5 3DJ",
+    "latitude": 51.6506,
+    "longitude": -0.2146,
+    "hospital_index": 7,
+    "testing": "ED opt-out BBV testing",
+    "source_date": "2026-12-07"
+  },
+  {
+    "name": "Basildon University Hospital",
+    "postcode": "SS16 5NL",
+    "latitude": 51.5584,
+    "longitude": 0.4518,
+    "hospital_index": 9,
+    "testing": "ED opt-out BBV testing",
+    "source_date": "2026-12-07"
+  },
+  {
+    "name": "Basingstoke and North Hampshire Hospital",
+    "postcode": "RG24 9NA",
+    "latitude": 51.2806,
+    "longitude": -1.1099,
+    "hospital_index": 10,
+    "testing": "ED opt-out BBV testing",
+    "source_date": "2026-12-07"
+  },
+  {
+    "name": "Bedford Hospital",
+    "postcode": "MK42 9DJ",
+    "latitude": 52.1287,
+    "longitude": -0.4722,
+    "hospital_index": 12,
+    "testing": "ED opt-out BBV testing",
+    "source_date": "2026-12-07"
+  },
+  {
+    "name": "Blackpool Victoria Hospital",
+    "postcode": "FY3 8NR",
+    "latitude": 53.8207,
+    "longitude": -3.0163,
+    "hospital_index": 13,
+    "testing": "ED opt-out BBV testing",
+    "source_date": "2026-12-07"
+  },
+  {
+    "name": "Bristol Royal Infirmary",
+    "postcode": "BS2 8HW",
+    "latitude": 51.4592,
+    "longitude": -2.5961,
+    "hospital_index": 16,
+    "testing": "ED opt-out BBV testing",
+    "source_date": "2026-12-07"
+  },
+  {
+    "name": "Burton Hospital",
+    "postcode": "DE13 0RB",
+    "latitude": 52.8178,
+    "longitude": -1.6564,
+    "hospital_index": 88,
+    "testing": "ED opt-out BBV testing",
+    "source_date": "2026-12-07"
+  },
+  {
+    "name": "Charing Cross Hospital",
+    "postcode": "W6 8RF",
+    "latitude": 51.487,
+    "longitude": -0.2199,
+    "hospital_index": 177,
+    "testing": "ED opt-out BBV testing",
+    "source_date": "2026-12-07"
+  },
+  {
+    "name": "Chelsea and Westminster Hospital",
+    "postcode": "SW10 9NH",
+    "latitude": 51.4843,
+    "longitude": -0.1816,
+    "hospital_index": 19,
+    "testing": "ED opt-out BBV testing",
+    "source_date": "2026-12-07"
+  },
+  {
+    "name": "County Hospital, Stafford",
+    "postcode": "ST16 3SA",
+    "latitude": 52.8113,
+    "longitude": -2.0978,
+    "hospital_index": 125,
+    "testing": "ED opt-out BBV testing",
+    "source_date": "2026-12-07"
+  },
+  {
+    "name": "Croydon University Hospital",
+    "postcode": "CR7 7YE",
+    "latitude": 51.3891,
+    "longitude": -0.1088,
+    "hospital_index": 175,
+    "testing": "ED opt-out BBV testing",
+    "source_date": "2026-12-07"
+  },
+  {
+    "name": "Darrent Valley Hospital, Dartford",
+    "postcode": "DA2 8DA",
+    "latitude": 51.435,
+    "longitude": 0.2587,
+    "hospital_index": 24,
+    "testing": "ED opt-out BBV testing",
+    "source_date": "2026-12-07"
+  },
+  {
+    "name": "Diana, Princess of Wales Hospital",
+    "postcode": "DN33 2BA",
+    "latitude": 53.5449,
+    "longitude": -0.0963,
+    "hospital_index": 28,
+    "testing": "ED opt-out BBV testing",
+    "source_date": "2026-12-07"
+  },
+  {
+    "name": "Ealing Hospital",
+    "postcode": "UB1 3HW",
+    "latitude": 51.5076,
+    "longitude": -0.3455,
+    "hospital_index": 31,
+    "testing": "ED opt-out BBV testing",
+    "source_date": "2026-12-07"
+  },
+  {
+    "name": "East Surrey Hospital, Redhill",
+    "postcode": "RH1 5RH",
+    "latitude": 51.2192,
+    "longitude": -0.162,
+    "hospital_index": 32,
+    "testing": "ED opt-out BBV testing",
+    "source_date": "2026-12-07"
+  },
+  {
+    "name": "Epsom Hospital",
+    "postcode": "KT18 7EG",
+    "latitude": 51.3255,
+    "longitude": -0.2732,
+    "hospital_index": 34,
+    "testing": "ED opt-out BBV testing",
+    "source_date": "2026-12-07"
+  },
+  {
+    "name": "Fairfield General Hospital, Bury",
+    "postcode": "BL9 7TD",
+    "latitude": 53.6004,
+    "longitude": -2.2556,
+    "hospital_index": 35,
+    "testing": "ED opt-out BBV testing",
+    "source_date": "2026-12-07"
+  },
+  {
+    "name": "Frimley Park Hospital",
+    "postcode": "GU16 7UJ",
+    "latitude": 51.3197,
+    "longitude": -0.742,
+    "hospital_index": 36,
+    "testing": "ED opt-out BBV testing",
+    "source_date": "2026-12-07"
+  },
+  {
+    "name": "Good Hope Hospital",
+    "postcode": "B75 7RR",
+    "latitude": 52.5674,
+    "longitude": -1.812,
+    "hospital_index": 40,
+    "testing": "ED opt-out BBV testing",
+    "source_date": "2026-12-07"
+  },
+  {
+    "name": "Heartlands Hospital",
+    "postcode": "B9 5SS",
+    "latitude": 52.4802,
+    "longitude": -1.83,
+    "hospital_index": 42,
+    "testing": "ED opt-out BBV testing",
+    "source_date": "2026-12-07"
+  },
+  {
+    "name": "Hillingdon Hospital",
+    "postcode": "UB8 3NN",
+    "latitude": 51.5261,
+    "longitude": -0.4612,
+    "hospital_index": 43,
+    "testing": "ED opt-out BBV testing",
+    "source_date": "2026-12-07"
+  },
+  {
+    "name": "Hinchingbrooke Hospital",
+    "postcode": "PE29 6NT",
+    "latitude": 52.3334,
+    "longitude": -0.2027,
+    "hospital_index": 44,
+    "testing": "ED opt-out BBV testing",
+    "source_date": "2026-12-07"
+  },
+  {
+    "name": "Homerton University Hospital",
+    "postcode": "E9 6SR",
+    "latitude": 51.5506,
+    "longitude": -0.0461,
+    "hospital_index": 45,
+    "testing": "ED opt-out BBV testing",
+    "source_date": "2026-12-07"
+  },
+  {
+    "name": "Hull Royal Infirmary",
+    "postcode": "HU3 2JZ",
+    "latitude": 53.7441,
+    "longitude": -0.3582,
+    "hospital_index": 48,
+    "testing": "ED opt-out BBV testing",
+    "source_date": "2026-12-07"
+  },
+  {
+    "name": "Kettering General Hospital",
+    "postcode": "NN16 8UZ",
+    "latitude": 52.4028,
+    "longitude": -0.7413,
+    "hospital_index": 52,
+    "testing": "ED opt-out BBV testing",
+    "source_date": "2026-12-07"
+  },
+  {
+    "name": "King George Hospital",
+    "postcode": "IG3 8YB",
+    "latitude": 51.5805,
+    "longitude": 0.1121,
+    "hospital_index": 53,
+    "testing": "ED opt-out BBV testing",
+    "source_date": "2026-12-07"
+  },
+  {
+    "name": "King's College Hospital (Denmark Hill)",
+    "postcode": "SE5 9RS",
+    "latitude": 51.4681,
+    "longitude": -0.0939,
+    "hospital_index": 171,
+    "testing": "ED opt-out BBV testing",
+    "source_date": "2026-12-07"
+  },
+  {
+    "name": "Kingston Hospital",
+    "postcode": "KT2 7QB",
+    "latitude": 51.4148,
+    "longitude": -0.2826,
+    "hospital_index": 55,
+    "testing": "ED opt-out BBV testing",
+    "source_date": "2026-12-07"
+  },
+  {
+    "name": "Leeds General infirmary",
+    "postcode": "LS1 3EX",
+    "latitude": 53.8015,
+    "longitude": -1.5517,
+    "hospital_index": 56,
+    "testing": "ED opt-out BBV testing",
+    "source_date": "2026-12-07"
+  },
+  {
+    "name": "Leicester Royal Infirmary",
+    "postcode": "LE1 5WW",
+    "latitude": 52.6268,
+    "longitude": -1.136,
+    "hospital_index": 57,
+    "testing": "ED opt-out BBV testing",
+    "source_date": "2026-12-07"
+  },
+  {
+    "name": "Lister Hospital, Stevenage",
+    "postcode": "SG1 4AB",
+    "latitude": 51.9242,
+    "longitude": -0.2119,
+    "hospital_index": 59,
+    "testing": "ED opt-out BBV testing",
+    "source_date": "2026-12-07"
+  },
+  {
+    "name": "Luton and Dunstable Hospital",
+    "postcode": "LU4 0DZ",
+    "latitude": 51.8943,
+    "longitude": -0.4742,
+    "hospital_index": 60,
+    "testing": "ED opt-out BBV testing",
+    "source_date": "2026-12-07"
+  },
+  {
+    "name": "Manchester Royal Infirmary",
+    "postcode": "M13 9WL",
+    "latitude": 53.4625,
+    "longitude": -2.2277,
+    "hospital_index": 183,
+    "testing": "ED opt-out BBV testing",
+    "source_date": "2026-12-07"
+  },
+  {
+    "name": "Medway Maritime Hospital",
+    "postcode": "ME7 5NY",
+    "latitude": 51.3799,
+    "longitude": 0.5421,
+    "hospital_index": 63,
+    "testing": "ED opt-out BBV testing",
+    "source_date": "2026-12-07"
+  },
+  {
+    "name": "Mid Essex Hospital/Broomfield",
+    "postcode": "CM1 7ET",
+    "latitude": 51.7747,
+    "longitude": 0.466,
+    "hospital_index": 17,
+    "testing": "ED opt-out BBV testing",
+    "source_date": "2026-12-07"
+  },
+  {
+    "name": "Midland Metropolitan University Hospital",
+    "postcode": "B66 2QT",
+    "latitude": 52.4913,
+    "longitude": -1.9498,
+    "hospital_index": 64,
+    "testing": "ED opt-out BBV testing",
+    "source_date": "2026-12-07"
+  },
+  {
+    "name": "Milton Keynes University Hospital",
+    "postcode": "MK6 5LD",
+    "latitude": 52.0264,
+    "longitude": -0.7358,
+    "hospital_index": 168,
+    "testing": "ED opt-out BBV testing",
+    "source_date": "2026-12-07"
+  },
+  {
+    "name": "New Cross Hospital, Wolverhampton",
+    "postcode": "WV10 0QP",
+    "latitude": 52.5997,
+    "longitude": -2.0955,
+    "hospital_index": 66,
+    "testing": "ED opt-out BBV testing",
+    "source_date": "2026-12-07"
+  },
+  {
+    "name": "Newham General Hospital",
+    "postcode": "E13 8SL",
+    "latitude": 51.5228,
+    "longitude": 0.0347,
+    "hospital_index": 67,
+    "testing": "ED opt-out BBV testing",
+    "source_date": "2026-12-07"
+  },
+  {
+    "name": "Norfolk and Norwich University Hospital",
+    "postcode": "NR4 7UY",
+    "latitude": 52.6176,
+    "longitude": 1.2212,
+    "hospital_index": 68,
+    "testing": "ED opt-out BBV testing",
+    "source_date": "2026-12-07"
+  },
+  {
+    "name": "North Manchester General Hospital",
+    "postcode": "M8 5RB",
+    "latitude": 53.5179,
+    "longitude": -2.2295,
+    "hospital_index": 184,
+    "testing": "ED opt-out BBV testing",
+    "source_date": "2026-12-07"
+  },
+  {
+    "name": "North Middlesex Hospital",
+    "postcode": "N18 1QX",
+    "latitude": 51.6131,
+    "longitude": -0.0737,
+    "hospital_index": 70,
+    "testing": "ED opt-out BBV testing",
+    "source_date": "2026-12-07"
+  },
+  {
+    "name": "Northampton General Hospital",
+    "postcode": "NN1 5BD",
+    "latitude": 52.2361,
+    "longitude": -0.8838,
+    "hospital_index": 71,
+    "testing": "ED opt-out BBV testing",
+    "source_date": "2026-12-07"
+  },
+  {
+    "name": "Northern General Hospital",
+    "postcode": "S5 7AU",
+    "latitude": 53.4098,
+    "longitude": -1.456,
+    "hospital_index": 72,
+    "testing": "ED opt-out BBV testing",
+    "source_date": "2026-12-07"
+  },
+  {
+    "name": "Northwick Park Hospital",
+    "postcode": "HA1 3UJ",
+    "latitude": 51.5754,
+    "longitude": -0.322,
+    "hospital_index": 74,
+    "testing": "ED opt-out BBV testing",
+    "source_date": "2026-12-07"
+  },
+  {
+    "name": "Peterborough City Hospital",
+    "postcode": "PE3 9GZ",
+    "latitude": 52.5839,
+    "longitude": -0.2794,
+    "hospital_index": 77,
+    "testing": "ED opt-out BBV testing",
+    "source_date": "2026-12-07"
+  },
+  {
+    "name": "Poole Hospital",
+    "postcode": "BH15 2JB",
+    "latitude": 50.722,
+    "longitude": -1.9731,
+    "hospital_index": 80,
+    "testing": "ED opt-out BBV testing",
+    "source_date": "2026-12-07"
+  },
+  {
+    "name": "Princess Royal University Hospital",
+    "postcode": "BR6 8ND",
+    "latitude": 51.3662,
+    "longitude": 0.0592,
+    "hospital_index": 172,
+    "testing": "ED opt-out BBV testing",
+    "source_date": "2026-12-07"
+  },
+  {
+    "name": "Queen Alexandra Hospital",
+    "postcode": "PO6 3LY",
+    "latitude": 50.8503,
+    "longitude": -1.0699,
+    "hospital_index": 84,
+    "testing": "ED opt-out BBV testing",
+    "source_date": "2026-12-07"
+  },
+  {
+    "name": "Queen Elizabeth Hospital",
+    "postcode": "SE18 4QH",
+    "latitude": 51.4782,
+    "longitude": 0.0501,
+    "hospital_index": 173,
+    "testing": "ED opt-out BBV testing",
+    "source_date": "2026-12-07"
+  },
+  {
+    "name": "Queen Elizabeth Hospital Birmingham",
+    "postcode": "B15 2WB",
+    "latitude": 52.4502,
+    "longitude": -1.9418,
+    "hospital_index": 86,
+    "testing": "ED opt-out BBV testing",
+    "source_date": "2026-12-07"
+  },
+  {
+    "name": "Queen's Hospital",
+    "postcode": "RM7 0AG",
+    "latitude": 51.5686,
+    "longitude": 0.1791,
+    "hospital_index": 169,
+    "testing": "ED opt-out BBV testing",
+    "source_date": "2026-12-07"
+  },
+  {
+    "name": "Queen's Medical Centre",
+    "postcode": "NG7 2UH",
+    "latitude": 52.9438,
+    "longitude": -1.186,
+    "hospital_index": 75,
+    "testing": "ED opt-out BBV testing",
+    "source_date": "2026-12-07"
+  },
+  {
+    "name": "Royal Berkshire Hospital",
+    "postcode": "RG1 5AN",
+    "latitude": 51.451,
+    "longitude": -0.9593,
+    "hospital_index": 91,
+    "testing": "ED opt-out BBV testing",
+    "source_date": "2026-12-07"
+  },
+  {
+    "name": "Royal Bolton Hospital",
+    "postcode": "BL4 0JR",
+    "latitude": 53.554,
+    "longitude": -2.4299,
+    "hospital_index": 93,
+    "testing": "ED opt-out BBV testing",
+    "source_date": "2026-12-07"
+  },
+  {
+    "name": "Royal Bournemouth Hospital",
+    "postcode": "BH7 7DW",
+    "latitude": 50.7475,
+    "longitude": -1.8205,
+    "hospital_index": 94,
+    "testing": "ED opt-out BBV testing",
+    "source_date": "2026-12-07"
+  },
+  {
+    "name": "Royal Derby Hospital",
+    "postcode": "DE22 3NE",
+    "latitude": 52.9104,
+    "longitude": -1.5135,
+    "hospital_index": 96,
+    "testing": "ED opt-out BBV testing",
+    "source_date": "2026-12-07"
+  },
+  {
+    "name": "Royal Free Hospital",
+    "postcode": "NW3 2QG",
+    "latitude": 51.5532,
+    "longitude": -0.1653,
+    "hospital_index": 98,
+    "testing": "ED opt-out BBV testing",
+    "source_date": "2026-12-07"
+  },
+  {
+    "name": "Royal Liverpool University Hospital",
+    "postcode": "L7 8XP",
+    "latitude": 53.4095,
+    "longitude": -2.9648,
+    "hospital_index": 101,
+    "testing": "ED opt-out BBV testing",
+    "source_date": "2026-12-07"
+  },
+  {
+    "name": "Royal Oldham",
+    "postcode": "OL1 2JH",
+    "latitude": 53.554,
+    "longitude": -2.1207,
+    "hospital_index": 103,
+    "testing": "ED opt-out BBV testing",
+    "source_date": "2026-12-07"
+  },
+  {
+    "name": "Royal Stoke University Hospital",
+    "postcode": "ST4 6QG",
+    "latitude": 53.0033,
+    "longitude": -2.2118,
+    "hospital_index": 105,
+    "testing": "ED opt-out BBV testing",
+    "source_date": "2026-12-07"
+  },
+  {
+    "name": "Royal Sussex County Hospital",
+    "postcode": "BN2 5BE",
+    "latitude": 50.8195,
+    "longitude": -0.1181,
+    "hospital_index": 107,
+    "testing": "ED opt-out BBV testing",
+    "source_date": "2026-12-07"
+  },
+  {
+    "name": "Royal Victoria Infirmary",
+    "postcode": "NE1 4LP",
+    "latitude": 54.9802,
+    "longitude": -1.6189,
+    "hospital_index": 134,
+    "testing": "ED opt-out BBV testing",
+    "source_date": "2026-12-07"
+  },
+  {
+    "name": "Salford Royal Hospital",
+    "postcode": "M6 8HD",
+    "latitude": 53.4876,
+    "longitude": -2.3234,
+    "hospital_index": 110,
+    "testing": "ED opt-out BBV testing",
+    "source_date": "2026-12-07"
+  },
+  {
+    "name": "Scunthorpe General Hospital",
+    "postcode": "DN15 7BH",
+    "latitude": 53.5876,
+    "longitude": -0.6676,
+    "hospital_index": 113,
+    "testing": "ED opt-out BBV testing",
+    "source_date": "2026-12-07"
+  },
+  {
+    "name": "Southampton General Hospital",
+    "postcode": "SO16 6YD",
+    "latitude": 50.933,
+    "longitude": -1.4351,
+    "hospital_index": 115,
+    "testing": "ED opt-out BBV testing",
+    "source_date": "2026-12-07"
+  },
+  {
+    "name": "Southend University Hospital",
+    "postcode": "SS0 0RY",
+    "latitude": 51.5538,
+    "longitude": 0.6886,
+    "hospital_index": 116,
+    "testing": "ED opt-out BBV testing",
+    "source_date": "2026-12-07"
+  },
+  {
+    "name": "Southmead Hospital",
+    "postcode": "BS10 5NB",
+    "latitude": 51.4948,
+    "longitude": -2.591,
+    "hospital_index": 117,
+    "testing": "ED opt-out BBV testing",
+    "source_date": "2026-12-07"
+  },
+  {
+    "name": "St George's Hospital (Tooting)",
+    "postcode": "SW17 0QT",
+    "latitude": 51.4267,
+    "longitude": -0.1757,
+    "hospital_index": 119,
+    "testing": "ED opt-out BBV testing",
+    "source_date": "2026-12-07"
+  },
+  {
+    "name": "St Helier Hospital",
+    "postcode": "SM5 1AA",
+    "latitude": 51.3802,
+    "longitude": -0.1837,
+    "hospital_index": 176,
+    "testing": "ED opt-out BBV testing",
+    "source_date": "2026-12-07"
+  },
+  {
+    "name": "St James University Hospital",
+    "postcode": "LS9 7TF",
+    "latitude": 53.8069,
+    "longitude": -1.5204,
+    "hospital_index": 120,
+    "testing": "ED opt-out BBV testing",
+    "source_date": "2026-12-07"
+  },
+  {
+    "name": "St Mary's Hospital",
+    "postcode": "W2 1NY",
+    "latitude": 51.517,
+    "longitude": -0.1735,
+    "hospital_index": 122,
+    "testing": "ED opt-out BBV testing",
+    "source_date": "2026-12-07"
+  },
+  {
+    "name": "St Peter's Hospital",
+    "postcode": "KT16 0PZ",
+    "latitude": 51.3778,
+    "longitude": -0.527,
+    "hospital_index": 123,
+    "testing": "ED opt-out BBV testing",
+    "source_date": "2026-12-07"
+  },
+  {
+    "name": "St Thomas' Hospital",
+    "postcode": "SE1 7EH",
+    "latitude": 51.498,
+    "longitude": -0.1189,
+    "hospital_index": 170,
+    "testing": "ED opt-out BBV testing",
+    "source_date": "2026-12-07"
+  },
+  {
+    "name": "Tameside General Hospital",
+    "postcode": "OL6 9RW",
+    "latitude": 53.4915,
+    "longitude": -2.0714,
+    "hospital_index": 129,
+    "testing": "ED opt-out BBV testing",
+    "source_date": "2026-12-07"
+  },
+  {
+    "name": "The Royal London Hospital",
+    "postcode": "E1 1BB",
+    "latitude": 51.519,
+    "longitude": -0.0581,
+    "hospital_index": 102,
+    "testing": "ED opt-out BBV testing",
+    "source_date": "2026-12-07"
+  },
+  {
+    "name": "The Whittington Hospital",
+    "postcode": "N19 5NF",
+    "latitude": 51.5665,
+    "longitude": -0.1391,
+    "hospital_index": 135,
+    "testing": "ED opt-out BBV testing",
+    "source_date": "2026-12-07"
+  },
+  {
+    "name": "University College Hospital",
+    "postcode": "NW1 2BU",
+    "latitude": 51.5249,
+    "longitude": -0.1369,
+    "hospital_index": 139,
+    "testing": "ED opt-out BBV testing",
+    "source_date": "2026-12-07"
+  },
+  {
+    "name": "University Hospital Aintree",
+    "postcode": "L9 7AL",
+    "latitude": 53.4663,
+    "longitude": -2.9311,
+    "hospital_index": 2,
+    "testing": "ED opt-out BBV testing",
+    "source_date": "2026-12-07"
+  },
+  {
+    "name": "University Hospital Coventry",
+    "postcode": "CV2 2DX",
+    "latitude": 52.4212,
+    "longitude": -1.4384,
+    "hospital_index": 140,
+    "testing": "ED opt-out BBV testing",
+    "source_date": "2026-12-07"
+  },
+  {
+    "name": "University Hospital Lewisham",
+    "postcode": "SE13 6LH",
+    "latitude": 51.453,
+    "longitude": -0.0179,
+    "hospital_index": 174,
+    "testing": "ED opt-out BBV testing",
+    "source_date": "2026-12-07"
+  },
+  {
+    "name": "Walsall Manor Hospital",
+    "postcode": "WS2 9PS",
+    "latitude": 52.5823,
+    "longitude": -1.9989,
+    "hospital_index": 62,
+    "testing": "ED opt-out BBV testing",
+    "source_date": "2026-12-07"
+  },
+  {
+    "name": "Watford General Hospital",
+    "postcode": "WD18 0HB",
+    "latitude": 51.6489,
+    "longitude": -0.4042,
+    "hospital_index": 144,
+    "testing": "ED opt-out BBV testing",
+    "source_date": "2026-12-07"
+  },
+  {
+    "name": "West Middlesex University Hospital",
+    "postcode": "TW7 6AF",
+    "latitude": 51.4736,
+    "longitude": -0.3244,
+    "hospital_index": 146,
+    "testing": "ED opt-out BBV testing",
+    "source_date": "2026-12-07"
+  },
+  {
+    "name": "Weston General Hospital",
+    "postcode": "BS23 4TQ",
+    "latitude": 51.3223,
+    "longitude": -2.9714,
+    "hospital_index": 148,
+    "testing": "ED opt-out BBV testing",
+    "source_date": "2026-12-07"
+  },
+  {
+    "name": "Wexham Park Hospital",
+    "postcode": "SL2 4HL",
+    "latitude": 51.532,
+    "longitude": -0.574,
+    "hospital_index": 149,
+    "testing": "ED opt-out BBV testing",
+    "source_date": "2026-12-07"
+  },
+  {
+    "name": "Whipps Cross University Hospital",
+    "postcode": "E11 1NR",
+    "latitude": 51.5788,
+    "longitude": 0.0027,
+    "hospital_index": 150,
+    "testing": "ED opt-out BBV testing",
+    "source_date": "2026-12-07"
+  },
+  {
+    "name": "Worthing Hospital",
+    "postcode": "BN11 2DH",
+    "latitude": 50.8167,
+    "longitude": -0.3634,
+    "hospital_index": 154,
+    "testing": "ED opt-out BBV testing",
+    "source_date": "2026-12-07"
+  },
+  {
+    "name": "Wythenshawe Hospital",
+    "postcode": "M23 9LT",
+    "latitude": 53.3879,
+    "longitude": -2.2932,
+    "hospital_index": 185,
+    "testing": "ED opt-out BBV testing",
+    "source_date": "2026-12-07"
+  }
+]
