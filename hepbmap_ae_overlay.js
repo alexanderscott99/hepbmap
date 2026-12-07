@@ -149,8 +149,8 @@
     if(loading)return loading;
     loading=(async()=>{
       status.textContent='Loading hospital list and postcode coordinates…';
-      const res=await fetch('data/ae_departments.json',{cache:'no-cache'});
-      if(!res.ok)throw new Error('Cannot load data/ae_departments.json');
+      const res=await fetch('data/ae_departments_geocoded.json',{cache:'no-cache'});
+      if(!res.ok)throw new Error('Cannot load data/ae_departments_geocoded.json');
       sites=await res.json();
       await geocode(sites);
       markers=L.layerGroup();
