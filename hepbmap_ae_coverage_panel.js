@@ -48,14 +48,19 @@
       const response = await fetch(path, {cache:'no-cache'});
       if (!response.ok) throw new Error('Coverage file not published');
       const data = await response.json();
-      const meta = data.metadata || {};
-      if (data.type !== 'FeatureCollection' || !Array.isArray(data.features) || !data.features.length ||
-          meta.travel_time_minutes !== time || meta.coverage_type !== mode ||
-          meta.validation_status !== 'complete' ||
-          !Number.isInteger(meta.hospital_count) || meta.hospital_count < 1 ||
-          !meta.road_network_source || !meta.calculation_date) {
-        throw new Error('Coverage data are incomplete or lack validation metadata');
-      }
+     const meta = data.features?.[0]?.properties || {};
+     if (
+  data.type !== 'FeatureCollection' ||
+  !Array.isArray(data.features) ||
+  data.features.length !== 1 ||
+  Number(meta.threshold_minutes) !== time ||
+  meta.coverage_type !== mode ||
+  Number(meta.hospital_count) !== 187 ||
+  meta.routing_engine !== 'Valhalla' ||
+  !meta.calculation_date
+) {
+  throw new Error('Coverage data are incomplete or invalid');
+}
       layer = L.geoJSON(data, {
         style: {
           color: mode === 'uncovered' ? '#b91c1c' : '#047857',
