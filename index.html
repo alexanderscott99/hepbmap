@@ -146,6 +146,9 @@
         Local Authorities
       </button>
 <button class="tab-button" data-tab="deprivation" type="button">Deprivation</button>
+  <button class="tab-button" data-tab="ae-optout" type="button">
+  A&E Opt-Out Testing
+</button>
 <button class="tab-button" data-tab="data-tab" type="button">
         Data
       </button>
@@ -159,6 +162,145 @@
 <!-- =====================================================
          OVERVIEW
          ===================================================== -->
+  <!-- =====================================================
+     A&E OPT-OUT TESTING DASHBOARD
+     ===================================================== -->
+
+<section class="tab-panel" id="ae-optout">
+
+  <h2>A&E Opt-Out Testing</h2>
+
+  <p class="text-section">
+    Explore the geographical accessibility of emergency
+    department opt-out blood-borne virus testing in relation
+    to modelled chronic hepatitis B burden across England.
+  </p>
+
+  <div class="summary-grid">
+
+    <div class="summary-card">
+      <div class="summary-label">
+        Participating A&E departments
+      </div>
+      <div class="big-number" id="optout-sites">
+        Loading...
+      </div>
+    </div>
+
+    <div class="summary-card">
+      <div class="summary-label">
+        Population within 30 minutes
+      </div>
+      <div class="big-number" id="optout-population">
+        Loading...
+      </div>
+    </div>
+
+    <div class="summary-card">
+      <div class="summary-label">
+        Modelled HBV burden within 30 minutes
+      </div>
+      <div class="big-number" id="optout-burden">
+        Loading...
+      </div>
+    </div>
+
+    <div class="summary-card">
+      <div class="summary-label">
+        Modelled HBV burden beyond 60 minutes
+      </div>
+      <div class="big-number" id="optout-uncovered">
+        Loading...
+      </div>
+    </div>
+
+  </div>
+
+  <hr>
+
+  <h3>1. National Testing Coverage</h3>
+
+  <p>
+    Population and estimated chronic hepatitis B burden
+    within 15, 30, 45 and 60 minutes of participating
+    A&E departments.
+  </p>
+
+  <div id="optout-national-coverage"></div>
+
+  <hr>
+
+  <h3>2. Regional Comparisons</h3>
+
+  <p>
+    Compare the geographical distribution of opt-out
+    testing and modelled hepatitis B burden across regions
+    and Local Authorities.
+  </p>
+
+  <div id="optout-regional-comparison"></div>
+
+  <hr>
+
+  <h3>3. High-Prevalence Coverage Gaps</h3>
+
+  <p>
+    Identify MSOAs with high estimated hepatitis B
+    prevalence located furthest from participating
+    opt-out testing departments.
+  </p>
+
+  <div id="optout-coverage-gaps"></div>
+
+  <hr>
+
+  <h3>4. Prevalence Versus Driving Time</h3>
+
+  <p>
+    Explore the relationship between estimated hepatitis B
+    prevalence and driving time to the nearest participating
+    A&E department.
+  </p>
+
+  <div id="optout-scatter"></div>
+
+  <hr>
+
+  <h3>5. Participating Hospital Directory</h3>
+
+  <p>
+    Explore participating emergency departments,
+    implementation waves and geographical catchments.
+  </p>
+
+  <div id="optout-hospital-directory"></div>
+
+  <hr>
+
+  <h3>6. Testing Programme Expansion</h3>
+
+  <p>
+    Explore how adding further emergency departments
+    could improve geographical access to opt-out testing.
+  </p>
+
+  <div id="optout-expansion"></div>
+
+  <hr>
+
+  <h3>Interpretation and Limitations</h3>
+
+  <p class="text-section">
+    Geographical proximity to an emergency department
+    offering opt-out testing does not establish whether
+    an individual attends that department or receives testing.
+
+    Hepatitis B burden estimates describe included
+    non-UK-born populations and do not represent
+    observed diagnoses or the total resident burden.
+  </p>
+
+</section>
 <section class="tab-panel active" id="overview">
 <h2>
         Explore where modelled CHB burden is concentrated
