@@ -77,9 +77,9 @@
     const data=await json('ae_hbv_optout_sites.json');
     if(!Array.isArray(data))throw Error('Hospital register is not an array');
     hospitals=data;
-    controls(el,'<p class="help-text">Reported opt-out BBV sites, source register 7 December 2026. Trust, region and implementation wave appear only where recorded in the source.</p><label for="optout-hospital-search">Search hospitals</label> <input id="optout-hospital-search" type="search" placeholder="Name, postcode, trust, wave" style="max-width:320px;width:100%;padding:7px"> <button type="button" class="secondary-button" id="optout-hospital-download">Download CSV</button><div id="optout-hospital-table"></div><p id="optout-hospital-warning" class="help-text"></p>');
-    const headers=['Hospital','Postcode','Trust','Region','Wave','Map'];
-    const raw=h=>[h.name||'',h.postcode||'',h.trust||h.nhs_trust||'',h.region||'',h.wave||h.phase||''];
+    controls(el,'<p class="help-text">Reported opt-out BBV sites, source register 7 December 2026. Select a hospital to locate it on the map.</p><label for="optout-hospital-search">Search hospitals</label> <input id="optout-hospital-search" type="search" placeholder="Name or postcode" style="max-width:320px;width:100%;padding:7px"> <button type="button" class="secondary-button" id="optout-hospital-download">Download CSV</button><div id="optout-hospital-table"></div><p id="optout-hospital-warning" class="help-text"></p>');
+    const headers=['Hospital','Postcode','Map'];
+    const raw=h=>[h.name||'',h.postcode||''];
     const draw=()=>{
       const q=$('optout-hospital-search').value.toLowerCase();
       const filtered=hospitals.map((h,i)=>({...h,_index:i})).filter(h=>raw(h).join(' ').toLowerCase().includes(q));
@@ -102,7 +102,49 @@
     draw();
     if(hospitals.length!==SITE_COUNT)set('optout-hospital-warning','Warning: hospital register has '+hospitals.length+' records; coverage files specify '+SITE_COUNT+'.');
   }
-  async function renderExpansion(){const el=$('optout-expansion');if(!el)return;const data=await json('data/ae_coverage/optout_expansion.json',true);if(!Array.isArray(data)){el.innerHTML='<p class="help-text">Expansion modelling needs validated candidate A&E locations and their own Valhalla isochrones. The existing <em>merged</em> 89-site catchments cannot establish how much coverage any additional hospital would add. No gains are estimated until candidate scenarios are supplied in <code>data/ae_coverage/optout_expansion.json</code> with <code>name</code>, <code>added_population_30</code>, <code>added_cases_30</code>, and <code>new_msoas_30</code>, computed against the existing network using the same MSOA-point method.</p>';return}scenarios=data;controls(el,'<p class="help-text">Precomputed candidate scenarios; not predicted diagnoses. Confirm the candidate is not already participating and that overlapping catchments are removed.</p><label for="optout-expansion-select">Candidate A&E</label> <select id="optout-expansion-select"></select><div id="optout-expansion-result" aria-live="polite"></div>');const select=$('optout-expansion-select');scenarios.forEach((s,i)=>{const o=document.createElement('option');o.value=i;o.textContent=s.name||'Candidate '+(i+1);select.appendChild(o)});const draw=()=>{const s=scenarios[Number(select.value)];if(!s){$('optout-expansion-result').textContent='No candidate data.';return}const required=['added_population_30','added_cases_30','new_msoas_30'];if(required.some(k=>!Number.isFinite(Number(s[k]))||Number(s[k])<0)){$('optout-expansion-result').textContent='Scenario missing valid precomputed metrics.';return}table($('optout-expansion-result'),['Additional included population ≤30 min','Additional modelled cases ≤30 min','New MSOAs ≤30 min'],[[fmt(Number(s.added_population_30)),fmt(Number(s.added_cases_30)),fmt(Number(s.new_msoas_30))]])};select.addEventListener('change',draw);draw()}
+  async function renderExpansion(){
+    const el=$('optout-expansion');if(!el)return;
+    // Candidate register must be separately verified as non-participating.
+    // Each candidate must have its own 30-minute Valhalla GeoJSON, not a circle.
+    const candidates=await json('data/ae_coverage/optout_candidates.json',true);
+    if(!Array.isArray(candidates)||!candidates.length){
+      el.innerHTML='<p class="help-text">Expansion calculator ready, but no validated non-participating A&E register is available yet. Add <code>data/ae_coverage/optout_candidates.json</code> containing candidate hospital names and paths to their individual 30-minute Valhalla isochrones. No additional coverage can be calculated from the merged 89-site polygons alone.</p>';
+      return;
+    }
+    const sites=Array.isArray(hospitals)?hospitals:[];
+    const norm=v=>String(v||'').toLowerCase().replace(/[^a-z0-9]/g,'');
+    const existingNames=new Set(sites.map(h=>norm(h.name)));
+    const existingPostcodes=new Set(sites.map(h=>norm(h.postcode)).filter(Boolean));
+    const available=candidates.filter(c=>c&&c.name&&c.isochrone_30min&&
+      !existingNames.has(norm(c.name))&&
+      !(c.postcode&&existingPostcodes.has(norm(c.postcode))));
+    if(!available.length){el.textContent='No eligible candidates with individual 30-minute isochrones were found.';return;}
+    controls(el,'<p class="help-text">Exploratory scenario using the same MSOA bounding-box centre method as the national dashboard. Only newly covered MSOAs are counted. This is not a prediction of diagnoses or testing uptake. Candidate participation status must be checked against the latest programme register.</p><label for="optout-expansion-select">Additional A&E</label> <select id="optout-expansion-select"></select> <button type="button" class="secondary-button" id="optout-expansion-calculate">Calculate additional coverage</button><div id="optout-expansion-result" aria-live="polite"></div>');
+    const select=$('optout-expansion-select');
+    available.forEach((c,i)=>{const o=document.createElement('option');o.value=i;o.textContent=c.name+(c.postcode?' ('+c.postcode+')':'');select.appendChild(o)});
+    $('optout-expansion-calculate').addEventListener('click',async()=>{
+      const c=available[Number(select.value)],out=$('optout-expansion-result');
+      if(!c){out.textContent='Select a candidate.';return}
+      const btn=$('optout-expansion-calculate');btn.disabled=true;out.textContent='Calculating candidate coverage...';
+      try{
+        // Only allow same-origin, relative GeoJSON file paths.
+        const path=String(c.isochrone_30min);
+        if(!/^data\/[a-zA-Z0-9_./-]+\.geojson$/.test(path)||path.includes('..'))throw Error('Invalid candidate isochrone path');
+        const d=await json(path);
+        if(d?.type!=='FeatureCollection'||!Array.isArray(d.features)||!d.features.length)throw Error('Invalid candidate GeoJSON');
+        if(!d.features.every(f=>['Polygon','MultiPolygon'].includes(f.geometry?.type)))throw Error('Candidate isochrone must contain polygons');
+        const candidateGeometries=d.features.map(f=>f.geometry);
+        const pts=points();
+        const gained=classified.filter(r=>r.band>1&&pts.has(String(r.code))&&candidateGeometries.some(g=>inside(pts.get(String(r.code)),g)));
+        const addedPop=gained.reduce((n,r)=>n+r.population,0),addedCases=gained.reduce((n,r)=>n+r.expectedCases,0);
+        const totalPop=classified.reduce((n,r)=>n+r.population,0),totalCases=classified.reduce((n,r)=>n+r.expectedCases,0);
+        const headers=['New MSOAs within 30 min','Additional included residents','Additional modelled CHB cases','Population coverage increase (pp)','CHB burden coverage increase (pp)'];
+        table(out,headers,[[fmt(gained.length),fmt(addedPop),fmt(addedCases),pct(totalPop?100*addedPop/totalPop:NaN),pct(totalCases?100*addedCases/totalCases:NaN)]]);
+        const downloadButton=document.createElement('button');downloadButton.type='button';downloadButton.className='secondary-button';downloadButton.textContent='Download newly covered MSOAs';out.appendChild(downloadButton);
+        downloadButton.addEventListener('click',()=>download('optout_expansion_new_msoas.csv',['MSOA','Code','Local Authority','Included population','Expected CHB cases'],gained.map(r=>[r.name,r.code,r.laName,r.population,r.expectedCases])));
+      }catch(e){out.textContent='Unable to calculate scenario: '+e.message}finally{btn.disabled=false}
+    });
+  }
   async function init(){if(ready||typeof state==='undefined'||!state.dataLoaded||!state.nationalSummary?.length||!state.geojson)return false;ready=true;try{const pts=points();const gs=await Promise.all(TIMES.map(coverage));TIMES.forEach((t,i)=>geometries[t]=gs[i]);rows=state.nationalSummary;classified=rows.filter(r=>pts.has(String(r.code))).map(r=>{const p=pts.get(String(r.code));let band=4;for(let i=0;i<TIMES.length;i++){if(inside(p,gs[i])){band=i;break}}return {...r,band}});if(!classified.length)throw Error('No matched MSOA points');renderNational();renderRegional();renderGaps();renderScatter();await Promise.all([renderHospitals(),renderExpansion()]);if(classified.length!==rows.length){$('optout-national-coverage').insertAdjacentHTML('beforeend','<p class="help-text">Warning: '+fmt(rows.length-classified.length)+' MSOAs could not be assigned a representative point and were excluded.</p>')}console.info('HepBMap opt-out dashboard ready:',classified.length,'MSOAs');return true}catch(e){console.error('Opt-out dashboard:',e);set('optout-national-coverage','Unable to calculate coverage: '+e.message);return true}}
   document.addEventListener('DOMContentLoaded',()=>{let tries=0;const timer=setInterval(()=>{tries++;if(typeof state!=='undefined'&&state.dataLoaded&&state.nationalSummary?.length){clearInterval(timer);init()}else if(tries>=120){clearInterval(timer);set('optout-national-coverage','Main HepBMap data did not become available.')}},500)});
 })();
