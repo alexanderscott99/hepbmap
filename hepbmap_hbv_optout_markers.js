@@ -72,10 +72,10 @@
       status.textContent = "Loading BBV testing sites...";
 
       loading = (async () => {
-        const response = await fetch(
-          "data/ae_hbv_optout_sites.json",
-          { cache: "no-cache" }
-        );
+      const response = await fetch(
+  "ae_hbv_optout_sites.json",
+  { cache: "no-cache" }
+);
 
         if (!response.ok) {
           throw new Error(`HTTP ${response.status}`);
