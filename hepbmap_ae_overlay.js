@@ -137,7 +137,7 @@
       const geojson=await response.json();
       if(!geojson||!Array.isArray(geojson.features)||!geojson.features.length)throw new Error('No isochrone returned');
       isoLayer=L.geoJSON(geojson,{style:{color:'#2563eb',weight:2,opacity:0.9,fillColor:'#2563eb',fillOpacity:0.35}}).addTo(state.map);
-      isoLayer.bringToBack();
+      isoLayer.bringToFront();
       isoStatus.textContent=mins+'-minute modelled driving-time area for '+selectedSite.name+'. Not live traffic or emergency-response time.';
     }catch(error){
       isoStatus.textContent='Driving-time area unavailable ('+error.message+'). The public routing service may be blocked or rate-limited. Mile-radius rings remain available.';
