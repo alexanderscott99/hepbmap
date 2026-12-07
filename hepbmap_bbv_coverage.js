@@ -97,8 +97,8 @@
       status.textContent = "Loading BBV coverage...";
 
       try {
-        const path =
-          `data/ae_bbv_coverage/${mode}_${time}min.geojson`;
+      const path =
+  `data/ae_coverage/ae_bbc_coverage/${mode}_${time}min.geojson`;
 
         const response = await fetch(path, {
           cache: "no-cache"
