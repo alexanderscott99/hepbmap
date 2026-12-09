@@ -34,8 +34,7 @@
       prevalence:null, lowerPrevalence:null, upperPrevalence:null, msoas:0,
       access:null, accessCovered:null
     }]));
-    const polarisByCountry = new Map(polaris.map(r => [String(r.COB), r]));
-    const missing = new Set(), missingBounds = new Set();
+    const missing = new Set();
     for (const msoa of state.nationalSummary) {
       const mapping = laLookup[msoa.laCode];
       if (!mapping) { if (!String(msoa.laCode).startsWith("W")) missing.add(msoa.laCode); continue; }
@@ -44,23 +43,15 @@
       region.population += msoa.population;
       region.expectedCases += msoa.expectedCases;
       region.msoas++;
-      // Use the same selected country-of-birth population as app.js, and Polaris
-      // lower/upper prevalence values as coherent low/high scenarios.
-      for (const contribution of msoa.contributions || []) {
-        const bounds = polarisByCountry.get(contribution.country);
-        const pop = Number(contribution.population);
-        if (!bounds || !Number.isFinite(Number(bounds.lower)) || bounds.lower === null ||
-            !Number.isFinite(Number(bounds.upper)) || bounds.upper === null) {
-          const noUsablePolaris = new Set([   "Africa not otherwise specified",   "Other North America",   "Other Australasia" ]);  if (   contribution.expectedCases > 0 &&   !noUsablePolaris.has(contribution.country) ) {   missingBounds.add(contribution.country); }
-          continue;
-        }
-        region.lowerCases += pop * Number(bounds.lower) / 100;
-        region.upperCases += pop * Number(bounds.upper) / 100;
+      if (!Number.isFinite(msoa.lowerCases) || !Number.isFinite(msoa.upperCases)) {
+        throw Error(`Missing centrally calculated Polaris bounds for MSOA ${msoa.code}`);
       }
+      region.lowerCases += msoa.lowerCases;
+      region.upperCases += msoa.upperCases;
     }
     warning = missing.size ? `Unmatched English Local Authority codes: ${[...missing].join(", ")}. Regional estimates are incomplete.` : "";
     if ([...byCode.values()].some(r => !r.msoas)) warning += " One or more regions have no assigned MSOAs.";
-    if (missingBounds.size) warning += ` Missing Polaris bounds for modelled countries: ${[...missingBounds].join(", ")}.`;
+
     rows = [...byCode.values()].map(r => ({...r,
       prevalence:r.population ? 100*r.expectedCases/r.population : null,
       lowerPrevalence:r.population ? 100*r.lowerCases/r.population : null,
@@ -255,10 +246,6 @@
       if(!map)createMap(); // Map remains visible even if model or lookup fails.
       if(!laLookup)laLookup=await json(FILES.lookup);
       if(!modelReady())throw Error("MSOA estimates not ready yet");
-      if(!polaris) {
-        polaris=await json(FILES.polaris);
-        if(!Array.isArray(polaris))throw Error("Polaris data must be an array");
-      }
       if(!loaded||signature!==selectionKey())aggregate();
       controls();paint();cards();table();loaded=true;
       if(accessStatus!=="ready")await refreshAccess();
