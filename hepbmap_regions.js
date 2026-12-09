@@ -51,7 +51,7 @@
         const pop = Number(contribution.population);
         if (!bounds || !Number.isFinite(Number(bounds.lower)) || bounds.lower === null ||
             !Number.isFinite(Number(bounds.upper)) || bounds.upper === null) {
-          if (contribution.expectedCases > 0) missingBounds.add(contribution.country);
+          const noUsablePolaris = new Set([   "Africa not otherwise specified",   "Other North America",   "Other Australasia" ]);  if (   contribution.expectedCases > 0 &&   !noUsablePolaris.has(contribution.country) ) {   missingBounds.add(contribution.country); }
           continue;
         }
         region.lowerCases += pop * Number(bounds.lower) / 100;
