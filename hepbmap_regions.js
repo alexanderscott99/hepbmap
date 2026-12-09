@@ -4,7 +4,7 @@
 (function () {
   const PATHS = {
     boundaries: "data/england_regions.geojson?v=3",
-    lookup: "data/la_to_region.json?v=2"
+    lookup: "data/la_to_region.json?v=4"
   };
   let map = null;
   let layer = null;
@@ -15,6 +15,7 @@
   let ready = false;
   let starting = false;
   let lastSignature = "";
+  let calculationWarning = "";
 
   const el = id => document.getElementById(id);
   const integer = n => Number.isFinite(n) ? Math.round(n).toLocaleString("en-GB") : "Unavailable";
@@ -61,11 +62,9 @@
       region.msoas++;
       englishMsoas++;
     }
-    if (unmatched.size) {
-      throw new Error(`Unmatched English Local Authority codes: ${Array.from(unmatched).slice(0, 12).join(", ")}. Check the 2021 LA lookup.`);
-    }
+    calculationWarning = unmatched.size ? `Regional totals incomplete: unmatched English Local Authority codes: ${Array.from(unmatched).join(", ")}. Update the lookup before using the figures.` : "";
     if (!englishMsoas || Array.from(grouped.values()).some(r => r.msoas === 0)) {
-      throw new Error("Regional assignment incomplete: one or more English regions have no MSOAs.");
+      calculationWarning = "Regional totals incomplete: one or more regions have no assigned MSOAs.";
     }
     regionalRows = Array.from(grouped.values()).map(r => ({
       ...r, prevalence: r.population > 0 ? 100 * r.expectedCases / r.population : null
@@ -113,6 +112,12 @@
   }
 
   function renderCards() {
+    if (calculationWarning) {
+      if (el("regional-cases")) el("regional-cases").textContent = "Incomplete";
+      if (el("regional-prevalence")) el("regional-prevalence").textContent = "Incomplete";
+      if (el("regional-access")) el("regional-access").textContent = "Not yet calculated";
+      return;
+    }
     const population = regionalRows.reduce((sum, r) => sum + r.population, 0);
     const cases = regionalRows.reduce((sum, r) => sum + r.expectedCases, 0);
     if (el("regional-cases")) el("regional-cases").textContent = integer(cases);
@@ -125,13 +130,14 @@
     const host = el("regional-table");
     if (!host) return;
     const rows = regionalRows.slice().sort((a, b) => b.expectedCases - a.expectedCases);
-    host.innerHTML = `<div style="overflow-x:auto"><table class="display" style="width:100%;border-collapse:collapse" id="regional-results-table"><thead><tr>` +
+    host.innerHTML = (calculationWarning ? `<p role="alert" style="color:#9b1c1c;font-weight:600">${escape(calculationWarning)}</p>` : "") + `<div style="overflow-x:auto"><table class="display" style="width:100%;border-collapse:collapse" id="regional-results-table"><thead><tr>` +
       `<th>Region</th><th>MSOAs</th><th>Included population</th><th>Estimated CHB cases</th><th>Estimated prevalence (%)</th></tr></thead><tbody>` +
       rows.map(r => `<tr><td>${escape(r.name)}</td><td>${integer(r.msoas)}</td><td>${integer(r.population)}</td><td>${integer(r.expectedCases)}</td><td>${decimal(r.prevalence)}</td></tr>`).join("") +
       `</tbody></table></div><p style="font-size:.85rem;margin-top:8px">Prevalence denominator: population included in the HepBMap country-of-birth model, not necessarily the full regional population. Wales excluded.</p>`;
   }
 
   function download() {
+    if (calculationWarning) { alert("Regional estimates are incomplete. Update the Local Authority lookup before downloading."); return; }
     const headers = ["Region", "Region code", "MSOAs", "Included population", "Estimated CHB cases", "Estimated prevalence (%)"];
     const quote = v => `"${String(v ?? "").replace(/"/g, '""')}"`;
     const rows = regionalRows.slice().sort((a,b) => b.expectedCases - a.expectedCases);
@@ -180,22 +186,37 @@
     if (starting) return;
     starting = true;
     try {
-      if (!modelReady()) throw new Error("HepBMap MSOA estimates are not ready. Please allow the main website to finish loading.");
-      if (!ready) {
-        [boundaries, lookup] = await Promise.all([getJson(PATHS.boundaries), getJson(PATHS.lookup)]);
-        if (boundaries.type !== "FeatureCollection" || boundaries.features.length !== 9) throw new Error("Expected nine ONS region boundaries.");
-        calculate();
-        addControls();
-        createMap();
-        ready = true;
-      } else if (lastSignature !== signature()) {
-        calculate();
-        paint();
+      // Draw the boundaries first. A missing lookup or model must never hide the map.
+      if (!boundaries) {
+        boundaries = await getJson(PATHS.boundaries);
+        if (boundaries.type !== "FeatureCollection" || boundaries.features.length !== 9) {
+          throw new Error("Expected nine ONS region boundaries.");
+        }
       }
-      renderCards(); renderTable();
-      setTimeout(() => { map.invalidateSize(); map.fitBounds(layer.getBounds(), { padding: [20, 20] }); }, 150);
-    } catch (err) { showError(err); }
-    finally { starting = false; }
+      if (!map) {
+        createMap();
+      }
+      if (!lookup) lookup = await getJson(PATHS.lookup);
+      if (!modelReady()) {
+        throw new Error("HepBMap MSOA estimates are not ready. Allow the main website to finish loading.");
+      }
+      if (!ready || lastSignature !== signature()) calculate();
+      addControls();
+      paint();
+      renderCards();
+      renderTable();
+      ready = true;
+    } catch (err) {
+      showError(err);
+    } finally {
+      if (map && layer) {
+        setTimeout(() => {
+          map.invalidateSize();
+          map.fitBounds(layer.getBounds(), { padding: [20, 20] });
+        }, 150);
+      }
+      starting = false;
+    }
   }
 
   document.addEventListener("DOMContentLoaded", () => {
