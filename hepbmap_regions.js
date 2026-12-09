@@ -1,238 +1,206 @@
 "use strict";
 
-/* ============================================================
-   HEPBMAP REGIONAL ANALYSIS
-   England's nine ONS regions
-   ============================================================ */
-
+/* HepBMap regional analysis. Independent Leaflet map; reuses app.js model. */
 (function () {
+  const PATHS = {
+    boundaries: "data/england_regions.geojson?v=3",
+    lookup: "data/la_to_region.json?v=2"
+  };
+  let map = null;
+  let layer = null;
+  let lookup = null;
+  let boundaries = null;
+  let regionalRows = [];
+  let selectedMetric = "expectedCases";
+  let ready = false;
+  let starting = false;
+  let lastSignature = "";
 
-  let regionalMap = null;
-  let regionalLayer = null;
+  const el = id => document.getElementById(id);
+  const integer = n => Number.isFinite(n) ? Math.round(n).toLocaleString("en-GB") : "Unavailable";
+  const decimal = (n, digits = 2) => Number.isFinite(n) ? n.toLocaleString("en-GB", { minimumFractionDigits: digits, maximumFractionDigits: digits }) : "Unavailable";
+  const escape = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[c]));
 
-  async function initialiseRegionalMap() {
+  async function getJson(url) {
+    const response = await fetch(url, { cache: "no-store" });
+    if (!response.ok) throw new Error(`${url}: HTTP ${response.status}`);
+    const text = await response.text();
+    if (!text.trim()) throw new Error(`${url} is empty`);
+    try { return JSON.parse(text); }
+    catch (err) { throw new Error(`${url} is not valid JSON: ${err.message}`); }
+  }
 
-    const container = document.getElementById("regional-map");
+  function modelReady() {
+    return typeof state !== "undefined" && state.dataLoaded &&
+      Array.isArray(state.nationalSummary) && state.nationalSummary.length > 0;
+  }
 
-    if (!container) {
-      console.error("Regional map container not found.");
-      return;
+  function signature() {
+    return Array.from(state.selectedCountries).sort().join("|");
+  }
+
+  function calculate() {
+    // Use the same full-geography model as app.js, not its threshold/top-N filtered display.
+    const grouped = new Map(boundaries.features.map(f => [f.properties.RGN21CD, {
+      code: f.properties.RGN21CD, name: f.properties.RGN21NM,
+      population: 0, expectedCases: 0, prevalence: null, msoas: 0
+    }]));
+    const unmatched = new Set();
+    let englishMsoas = 0;
+    for (const msoa of state.nationalSummary) {
+      const match = lookup[msoa.laCode];
+      if (!match) {
+        // Welsh LA codes begin with W and are intentionally excluded.
+        if (!String(msoa.laCode).startsWith("W")) unmatched.add(String(msoa.laCode));
+        continue;
+      }
+      const region = grouped.get(match.regionCode);
+      if (!region) { unmatched.add(String(msoa.laCode)); continue; }
+      region.population += msoa.population;
+      region.expectedCases += msoa.expectedCases;
+      region.msoas++;
+      englishMsoas++;
     }
-
-    if (regionalMap) {
-      regionalMap.invalidateSize();
-      return;
+    if (unmatched.size) {
+      throw new Error(`Unmatched English Local Authority codes: ${Array.from(unmatched).slice(0, 12).join(", ")}. Check the 2021 LA lookup.`);
     }
+    if (!englishMsoas || Array.from(grouped.values()).some(r => r.msoas === 0)) {
+      throw new Error("Regional assignment incomplete: one or more English regions have no MSOAs.");
+    }
+    regionalRows = Array.from(grouped.values()).map(r => ({
+      ...r, prevalence: r.population > 0 ? 100 * r.expectedCases / r.population : null
+    }));
+    lastSignature = signature();
+  }
 
-    regionalMap = L.map("regional-map", {
-      minZoom: 5,
-      maxZoom: 12,
-      preferCanvas: true
+  function metricValue(r) { return r[selectedMetric]; }
+  function metricLabel() {
+    return selectedMetric === "expectedCases" ? "Estimated CHB cases" : "Estimated CHB prevalence (%)";
+  }
+  function colour(value) {
+    const values = regionalRows.map(metricValue).filter(Number.isFinite);
+    if (!Number.isFinite(value) || !values.length) return "#cccccc";
+    const min = Math.min(...values), max = Math.max(...values);
+    const colours = ["#ffffcc", "#ffeda0", "#fed976", "#feb24c", "#fd8d3c", "#f03b20", "#bd0026"];
+    const proportion = max === min ? 1 : (value - min) / (max - min);
+    return colours[Math.min(colours.length - 1, Math.floor(proportion * colours.length))];
+  }
+
+  function popup(r) {
+    return `<strong>${escape(r.name)}</strong><br>Estimated CHB cases: <strong>${integer(r.expectedCases)}</strong>` +
+      `<br>Included population: ${integer(r.population)}` +
+      `<br>Estimated prevalence among included population: <strong>${decimal(r.prevalence)}%</strong>` +
+      `<br>MSOAs: ${integer(r.msoas)}`;
+  }
+
+  function paint() {
+    if (!layer) return;
+    const byCode = new Map(regionalRows.map(r => [r.code, r]));
+    layer.eachLayer(polygon => {
+      const r = byCode.get(polygon.feature.properties.RGN21CD);
+      polygon.setStyle({
+        fillColor: r ? colour(metricValue(r)) : "#cccccc",
+        fillOpacity: 0.75, color: "#ffffff", weight: 1.5, opacity: 1
+      });
+      if (r) {
+        polygon.bindTooltip(`${escape(r.name)}: ${selectedMetric === "expectedCases" ? integer(r.expectedCases) : decimal(r.prevalence) + "%"}`, { sticky: true });
+        polygon.bindPopup(popup(r));
+      }
     });
+    const values = regionalRows.map(metricValue).filter(Number.isFinite);
+    const legend = el("regional-scale");
+    if (legend && values.length) legend.textContent = `${metricLabel()}: ${selectedMetric === "expectedCases" ? integer(Math.min(...values)) + " to " + integer(Math.max(...values)) : decimal(Math.min(...values)) + "% to " + decimal(Math.max(...values)) + "%"}`;
+  }
 
-    L.tileLayer(
-      "https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",
-      {
-        attribution: "&copy; OpenStreetMap contributors",
-        maxZoom: 19
-      }
-    ).addTo(regionalMap);
+  function renderCards() {
+    const population = regionalRows.reduce((sum, r) => sum + r.population, 0);
+    const cases = regionalRows.reduce((sum, r) => sum + r.expectedCases, 0);
+    if (el("regional-cases")) el("regional-cases").textContent = integer(cases);
+    if (el("regional-prevalence")) el("regional-prevalence").textContent = population > 0 ? `${decimal(100 * cases / population)}%` : "Unavailable";
+    // No population-weighted isochrone analysis has been done yet. Do not invent access percentages.
+    if (el("regional-access")) el("regional-access").textContent = "Not yet calculated";
+  }
 
+  function renderTable() {
+    const host = el("regional-table");
+    if (!host) return;
+    const rows = regionalRows.slice().sort((a, b) => b.expectedCases - a.expectedCases);
+    host.innerHTML = `<div style="overflow-x:auto"><table class="display" style="width:100%;border-collapse:collapse" id="regional-results-table"><thead><tr>` +
+      `<th>Region</th><th>MSOAs</th><th>Included population</th><th>Estimated CHB cases</th><th>Estimated prevalence (%)</th></tr></thead><tbody>` +
+      rows.map(r => `<tr><td>${escape(r.name)}</td><td>${integer(r.msoas)}</td><td>${integer(r.population)}</td><td>${integer(r.expectedCases)}</td><td>${decimal(r.prevalence)}</td></tr>`).join("") +
+      `</tbody></table></div><p style="font-size:.85rem;margin-top:8px">Prevalence denominator: population included in the HepBMap country-of-birth model, not necessarily the full regional population. Wales excluded.</p>`;
+  }
+
+  function download() {
+    const headers = ["Region", "Region code", "MSOAs", "Included population", "Estimated CHB cases", "Estimated prevalence (%)"];
+    const quote = v => `"${String(v ?? "").replace(/"/g, '""')}"`;
+    const rows = regionalRows.slice().sort((a,b) => b.expectedCases - a.expectedCases);
+    const csv = [headers, ...rows.map(r => [r.name, r.code, r.msoas, r.population, r.expectedCases, r.prevalence])].map(r => r.map(quote).join(",")).join("\r\n");
+    const url = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8" }));
+    const a = document.createElement("a"); a.href = url; a.download = "HepBMap_regional_CHB_estimates.csv";
+    document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 1000);
+  }
+
+  function addControls() {
+    const host = el("regional-map");
+    if (!host || el("regional-metric")) return;
+    const controls = document.createElement("div");
+    controls.style.margin = "12px 0";
+    controls.innerHTML = `<label for="regional-metric">Colour regions by: </label>` +
+      `<select id="regional-metric"><option value="expectedCases">Estimated CHB cases</option><option value="prevalence">Estimated CHB prevalence (%)</option></select>` +
+      ` <button type="button" id="regional-download">Download regional CSV</button>` +
+      `<div id="regional-scale" aria-live="polite" style="margin-top:8px;font-size:.9rem"></div>`;
+    host.parentNode.insertBefore(controls, host);
+    el("regional-metric").addEventListener("change", event => { selectedMetric = event.target.value; paint(); });
+    el("regional-download").addEventListener("click", download);
+  }
+
+  function createMap() {
+    const host = el("regional-map");
+    if (!host) throw new Error("#regional-map not found in the Regions tab.");
+    map = L.map(host, { minZoom: 3, maxZoom: 12, zoomSnap: 0.5, preferCanvas: true });
+    L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
+      maxZoom: 19, attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>'
+    }).addTo(map);
+    layer = L.geoJSON(boundaries, { style: { fillColor: "#cccccc", fillOpacity: 0.75, color: "#fff", weight: 1.5 } }).addTo(map);
+    map.invalidateSize();
+    map.fitBounds(layer.getBounds(), { padding: [20, 20] });
+    paint();
+  }
+
+  function showError(err) {
+    console.error("Regional analysis:", err);
+    for (const id of ["regional-cases", "regional-prevalence", "regional-access"]) {
+      if (el(id)) el(id).textContent = "Unavailable";
+    }
+    if (el("regional-table")) el("regional-table").textContent = `Regional data could not be calculated: ${err.message}`;
+  }
+
+  async function openRegions() {
+    if (starting) return;
+    starting = true;
     try {
-
-      const response = await fetch(
-        "data/england_regions.geojson"
-      );
-
-      if (!response.ok) {
-        throw new Error(
-          `Regional GeoJSON unavailable: HTTP ${response.status}`
-        );
+      if (!modelReady()) throw new Error("HepBMap MSOA estimates are not ready. Please allow the main website to finish loading.");
+      if (!ready) {
+        [boundaries, lookup] = await Promise.all([getJson(PATHS.boundaries), getJson(PATHS.lookup)]);
+        if (boundaries.type !== "FeatureCollection" || boundaries.features.length !== 9) throw new Error("Expected nine ONS region boundaries.");
+        calculate();
+        addControls();
+        createMap();
+        ready = true;
+      } else if (lastSignature !== signature()) {
+        calculate();
+        paint();
       }
+      renderCards(); renderTable();
+      setTimeout(() => { map.invalidateSize(); map.fitBounds(layer.getBounds(), { padding: [20, 20] }); }, 150);
+    } catch (err) { showError(err); }
+    finally { starting = false; }
+  }
 
-      const geojson = await response.json();
-
-      if (
-        geojson.type !== "FeatureCollection" ||
-        !Array.isArray(geojson.features)
-      ) {
-        throw new Error("Invalid regional GeoJSON.");
-      }
-// ============================================================
-// CALCULATE REGIONAL CHB ESTIMATES
-// ============================================================
-
-const lookupResponse = await fetch(
-  "data/la_to_region.json",
-  { cache: "no-store" }
-);
-
-if (!lookupResponse.ok) {
-  throw new Error("Unable to load LA-to-region lookup.");
-}
-
-const laToRegion = await lookupResponse.json();
-
-const regionalResults = new Map();
-
-// Initialise all nine regions
-geojson.features.forEach(feature => {
-
-  const code = feature.properties.RGN21CD;
-
-  regionalResults.set(code, {
-    code,
-    name: feature.properties.RGN21NM,
-    population: 0,
-    expectedCases: 0,
-    prevalence: 0
+  document.addEventListener("DOMContentLoaded", () => {
+    const button = document.querySelector('.tab-button[data-tab="regions"]');
+    if (button) button.addEventListener("click", () => setTimeout(openRegions, 60));
+    if (el("regions")?.classList.contains("active")) setTimeout(openRegions, 500);
   });
-
-});
-
-// Aggregate existing MSOA estimates
-state.nationalSummary.forEach(msoa => {
-
-  const regionInfo = laToRegion[msoa.laCode];
-
-  if (!regionInfo) {
-    return;
-  }
-
-  const region = regionalResults.get(
-    regionInfo.regionCode
-  );
-
-  if (!region) {
-    return;
-  }
-
-  region.population += msoa.population;
-  region.expectedCases += msoa.expectedCases;
-
-});
-
-// Calculate regional prevalence
-regionalResults.forEach(region => {
-
-  region.prevalence =
-    region.population > 0
-      ? (region.expectedCases / region.population) * 100
-      : 0;
-
-});
-
-console.log(
-  "Regional CHB estimates:",
-  Array.from(regionalResults.values())
-);
-      regionalLayer = L.geoJSON(geojson, {
-
-        style: {
-          fillColor: "#3182bd",
-          fillOpacity: 0.6,
-          color: "#ffffff",
-          weight: 2
-        },
-
-        onEachFeature: function (feature, layer) {
-
-          const regionName =
-            feature.properties.RGN21NM;
-
-          const regionCode =
-            feature.properties.RGN21CD;
-
-          layer.bindTooltip(regionName, {
-            sticky: true
-          });
-
-      const region = regionalResults.get(regionCode);
-
-layer.bindPopup(
-  `<strong>${regionName}</strong><br><br>` +
-
-  `Estimated CHB cases: <strong>${
-    Math.round(region.expectedCases).toLocaleString("en-GB")
-  }</strong><br>` +
-
-  `Included population: ${
-    Math.round(region.population).toLocaleString("en-GB")
-  }<br>` +
-
-  `Estimated CHB prevalence: <strong>${
-    region.prevalence.toFixed(2)
-  }%</strong>`
-);
-
-          layer.on("mouseover", function () {
-            this.setStyle({
-              weight: 3,
-              fillOpacity: 0.85
-            });
-          });
-
-          layer.on("mouseout", function () {
-            regionalLayer.resetStyle(this);
-          });
-
-        }
-
-      }).addTo(regionalMap);
-
-      regionalMap.fitBounds(
-        regionalLayer.getBounds()
-      );
-       setTimeout(() => {
-  regionalMap.invalidateSize(true);
-  regionalMap.fitBounds(regionalLayer.getBounds());
-}, 500);
-
-      console.log(
-        "Regional map loaded:",
-        geojson.features.length,
-        "regions"
-      );
-
-    } catch (error) {
-
-      console.error(
-        "Could not load regional map:",
-        error
-      );
-
-      container.textContent =
-        "Unable to load regional boundaries: " +
-        error.message;
-    }
-  }
-
-  document.addEventListener(
-    "DOMContentLoaded",
-    function () {
-
-      const regionsButton =
-        document.querySelector(
-          '[data-tab="regions"]'
-        );
-
-      if (!regionsButton) {
-        return;
-      }
-
-      regionsButton.addEventListener(
-        "click",
-        function () {
-
-          setTimeout(
-            initialiseRegionalMap,
-            150
-          );
-
-        }
-      );
-
-    }
-  );
-
 })();
