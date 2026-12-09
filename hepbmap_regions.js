@@ -103,6 +103,10 @@
       regionalMap.fitBounds(
         regionalLayer.getBounds()
       );
+       setTimeout(() => {
+  regionalMap.invalidateSize(true);
+  regionalMap.fitBounds(regionalLayer.getBounds());
+}, 500);
 
       console.log(
         "Regional map loaded:",
