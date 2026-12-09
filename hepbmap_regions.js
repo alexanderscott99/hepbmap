@@ -159,7 +159,7 @@
   }
   function popup(r) {
     return `<strong>${esc(r.name)}</strong><br>Estimated CHB cases: <strong>${number(r.expectedCases)}</strong>`+
-      `<br>Lower scenario: ${number(r.lowerCases)}<br>Upper scenario: ${number(r.upperCases)}`+
+      `<br>Uncertainty interval (lower): ${number(r.lowerCases)}<br>Uncertainty interval (upper): ${number(r.upperCases)}`+
       `<br>Included population: ${number(r.population)}`+
       `<br>Prevalence: ${fixed(r.prevalence)}% (lower ${fixed(r.lowerPrevalence)}%, upper ${fixed(r.upperPrevalence)}%)`+
       `<br>MSOAs: ${number(r.msoas)}`+
@@ -210,16 +210,16 @@
     }
     const sorted=rows.slice().sort((a,b)=>b.expectedCases-a.expectedCases);
     host.innerHTML=(warning?`<p role="alert" style="color:#9b1c1c;font-weight:600">${esc(warning)}</p>`:"")+
-      `<div style="overflow-x:auto"><table id="regional-results-table"><thead><tr><th>Region</th><th>MSOAs</th><th>Included population</th><th>Lower CHB cases</th><th>Estimated CHB cases</th><th>Upper CHB cases</th><th>Prevalence (%)</th><th>${minutes}-min BBV access (%)</th></tr></thead><tbody>`+
-      sorted.map(r=>`<tr data-region-code="${esc(r.code)}" class="${r.code===selectedRegion?"regional-selected":""}"><td>${esc(r.name)}</td><td>${number(r.msoas)}</td><td>${number(r.population)}</td><td>${number(r.lowerCases)}</td><td>${number(r.expectedCases)}</td><td>${number(r.upperCases)}</td><td>${fixed(r.prevalence)}</td><td>${Number.isFinite(r.access)?fixed(r.access):"Pending"}</td></tr>`).join("")+
-      `</tbody></table></div><p style="font-size:.85rem;margin-top:8px">Lower and upper values are Polaris scenario bounds, not formal regional confidence intervals. Prevalence uses the population included in the HepBMap model. Driving-time accessibility is a population-weighted MSOA bounding-box-centre approximation, not exact residential coverage.</p>`;
+      `<div style="overflow-x:auto"><table id="regional-results-table"><thead><tr><th>Region</th><th>MSOAs</th><th>Included population</th><th>Estimated CHB cases</th><th>Uncertainty interval (lower)</th><th>Uncertainty interval (upper)</th><th>Prevalence (%)</th><th>${minutes}-min BBV access (%)</th></tr></thead><tbody>`+
+      sorted.map(r=>`<tr data-region-code="${esc(r.code)}" class="${r.code===selectedRegion?"regional-selected":""}"><td>${esc(r.name)}</td><td>${number(r.msoas)}</td><td>${number(r.population)}</td><td>${number(r.expectedCases)}</td><td>${number(r.lowerCases)}</td><td>${number(r.upperCases)}</td><td>${fixed(r.prevalence)}</td><td>${Number.isFinite(r.access)?fixed(r.access):"Pending"}</td></tr>`).join("")+
+      `</tbody></table></div><p style="font-size:.85rem;margin-top:8px">Uncertainty interval limits are calculated by aggregating Polaris lower and upper prevalence scenarios; they are not formal regional confidence intervals. Prevalence uses the population included in the HepBMap model. Driving-time accessibility is a population-weighted MSOA bounding-box-centre approximation, not exact residential coverage.</p>`;
     host.querySelectorAll("tr[data-region-code]").forEach(tr=>{tr.style.cursor="pointer";tr.addEventListener("click",()=>selectRegion(tr.dataset.regionCode));});
   }
   function download() {
     if (warning) {alert("Regional estimates are incomplete; please resolve the displayed warning first.");return;}
-    const headers=["Region","Region code","MSOAs","Included population","Lower CHB cases","Central CHB cases","Upper CHB cases","Lower prevalence (%)","Central prevalence (%)","Upper prevalence (%)",`${minutes}-minute BBV A&E access (%)`,"Accessibility method"];
+    const headers=["Region","Region code","MSOAs","Included population","Estimated CHB cases","Uncertainty interval (lower)","Uncertainty interval (upper)","Lower prevalence (%)","Central prevalence (%)","Upper prevalence (%)",`${minutes}-minute BBV A&E access (%)`,"Accessibility method"];
     const quote=v=>`"${String(v??"").replace(/"/g,'""')}"`;
-    const data=rows.slice().sort((a,b)=>b.expectedCases-a.expectedCases).map(r=>[r.name,r.code,r.msoas,r.population,r.lowerCases,r.expectedCases,r.upperCases,r.lowerPrevalence,r.prevalence,r.upperPrevalence,r.access,"Population-weighted MSOA bounding-box-centre approximation"]);
+    const data=rows.slice().sort((a,b)=>b.expectedCases-a.expectedCases).map(r=>[r.name,r.code,r.msoas,r.population,r.expectedCases,r.lowerCases,r.upperCases,r.lowerPrevalence,r.prevalence,r.upperPrevalence,r.access,"Population-weighted MSOA bounding-box-centre approximation"]);
     const blob=new Blob([[headers,...data].map(line=>line.map(quote).join(",")).join("\r\n")],{type:"text/csv;charset=utf-8"});
     const url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download="HepBMap_regional_CHB_estimates.csv";
     document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);
