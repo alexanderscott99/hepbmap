@@ -58,7 +58,74 @@
       ) {
         throw new Error("Invalid regional GeoJSON.");
       }
+// ============================================================
+// CALCULATE REGIONAL CHB ESTIMATES
+// ============================================================
 
+const lookupResponse = await fetch(
+  "data/la_to_region.json",
+  { cache: "no-store" }
+);
+
+if (!lookupResponse.ok) {
+  throw new Error("Unable to load LA-to-region lookup.");
+}
+
+const laToRegion = await lookupResponse.json();
+
+const regionalResults = new Map();
+
+// Initialise all nine regions
+geojson.features.forEach(feature => {
+
+  const code = feature.properties.RGN21CD;
+
+  regionalResults.set(code, {
+    code,
+    name: feature.properties.RGN21NM,
+    population: 0,
+    expectedCases: 0,
+    prevalence: 0
+  });
+
+});
+
+// Aggregate existing MSOA estimates
+state.nationalSummary.forEach(msoa => {
+
+  const regionInfo = laToRegion[msoa.laCode];
+
+  if (!regionInfo) {
+    return;
+  }
+
+  const region = regionalResults.get(
+    regionInfo.regionCode
+  );
+
+  if (!region) {
+    return;
+  }
+
+  region.population += msoa.population;
+  region.expectedCases += msoa.expectedCases;
+
+});
+
+// Calculate regional prevalence
+regionalResults.forEach(region => {
+
+  region.prevalence =
+    region.population > 0
+      ? (region.expectedCases / region.population) * 100
+      : 0;
+
+});
+
+console.log(
+  "Regional CHB estimates:",
+  Array.from(regionalResults.values())
+);
       regionalLayer = L.geoJSON(geojson, {
 
         style: {
@@ -80,10 +147,23 @@
             sticky: true
           });
 
-          layer.bindPopup(
-            `<strong>${regionName}</strong><br>` +
-            `ONS code: ${regionCode}`
-          );
+      const region = regionalResults.get(regionCode);
+
+layer.bindPopup(
+  `<strong>${regionName}</strong><br><br>` +
+
+  `Estimated CHB cases: <strong>${
+    Math.round(region.expectedCases).toLocaleString("en-GB")
+  }</strong><br>` +
+
+  `Included population: ${
+    Math.round(region.population).toLocaleString("en-GB")
+  }<br>` +
+
+  `Estimated CHB prevalence: <strong>${
+    region.prevalence.toFixed(2)
+  }%</strong>`
+);
 
           layer.on("mouseover", function () {
             this.setStyle({
