@@ -20,10 +20,10 @@
 
   function countryBounds(country, population) {
     const entry = source.get(String(country));
-    const fallback = num(state.prevalenceByCountry.get(String(country)));
+    
     return {
-      lower: num(population) * (Number.isFinite(entry?.lower) ? entry.lower : fallback) / 100,
-      upper: num(population) * (Number.isFinite(entry?.upper) ? entry.upper : fallback) / 100
+      lower: num(population) * (Number.isFinite(entry?.lower) ? entry.lower : NaN) / 100,
+      upper: num(population) * (Number.isFinite(entry?.upper) ? entry.upper : NaN) / 100
     };
   }
   function bounds(records, selected = state.selectedCountries) {
@@ -100,7 +100,10 @@
     source = new Map(entries.map(r => [String(r.COB), r]));
     state.countrySummary = state.countrySummary.map(row => {
       const entry = source.get(String(row.COB));
-      const central = Number.isFinite(entry?.central) ? entry.central : num(row.prevalence_percent);
+      if (!entry || !Number.isFinite(entry.central) || !Number.isFinite(entry.lower) || !Number.isFinite(entry.upper)) {
+        throw new Error(`Missing Polaris 2022 estimate for ${row.COB}`);
+      }
+      const central = entry.central;
       return {...row, prevalence_percent:central, expected_cases:num(row.population)*central/100};
     });
   };
@@ -326,7 +329,7 @@
   document.addEventListener("DOMContentLoaded", () => {
     const p = document.createElement("p");
     p.className = "help-text";
-    p.textContent = "Polaris 2022 country-specific prevalence estimates have 95% uncertainty intervals (UI). HepBMap's lower and upper geographical estimates are bounds-based scenarios, not formally propagated 95% UI for aggregated CHB burden. ONS groups use origin-country population weights; three categories without Polaris estimates retain previous prevalence.";
+    p.textContent = "Polaris 2022 country-specific prevalence estimates have 95% uncertainty intervals (UI). HepBMap's lower and upper geographical estimates are bounds-based scenarios, not formally propagated 95% UI for aggregated CHB burden. ONS groups use origin-country population weights; three residual categories use documented origin-population-weighted proxy imputations.";
     document.getElementById("map-summary")?.insertAdjacentElement("afterend",p);
   });
 })();
