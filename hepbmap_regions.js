@@ -5,7 +5,7 @@
   const FILES = {
     regions: "data/england_regions.geojson?v=3",
     lookup: "data/la_to_region.json?v=4",
-    polaris: "hepbmap_polaris_2022.json?v=2"
+    polaris: "data/hepbmap_polaris_2022.json?v=52"
   };
   let map, polygons, regionsGeo, laLookup, polaris;
   let rows = [], selectedRegion = null, metric = "expectedCases", minutes = 30;
