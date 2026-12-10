@@ -1,1 +1,366 @@
-[{"COB":"India","central":2.1,"lower":1.9,"upper":2.3,"coverage":"Complete ONS-code coverage"},{"COB":"Nigeria","central":6.6,"lower":5.1,"upper":10.3,"coverage":"Complete ONS-code coverage"},{"COB":"Romania","central":3.0,"lower":2.7,"upper":3.2,"coverage":"Complete ONS-code coverage"},{"COB":"South Africa","central":4.7,"lower":4.4,"upper":5.2,"coverage":"Complete ONS-code coverage"},{"COB":"Zimbabwe","central":7.7,"lower":7.0,"upper":8.6,"coverage":"Complete ONS-code coverage"},{"COB":"Bangladesh","central":4.2,"lower":3.0,"upper":5.5,"coverage":"Complete ONS-code coverage"},{"COB":"Somalia","central":5.2,"lower":4.9,"upper":6.0,"coverage":"Complete ONS-code coverage"},{"COB":"Ghana","central":8.6,"lower":5.3,"upper":9.8,"coverage":"Complete ONS-code coverage"},{"COB":"Other South and Eastern Africa","central":4.2769,"lower":3.6296,"upper":4.8369,"coverage":"Partial coverage"},{"COB":"Pakistan","central":1.6,"lower":1.1,"upper":6.0,"coverage":"Complete ONS-code coverage"},{"COB":"China","central":5.6,"lower":5.2,"upper":5.9,"coverage":"Complete ONS-code coverage"},{"COB":"Other Central and Western Africa","central":6.1499,"lower":4.9789,"upper":7.1016,"coverage":"Partial coverage"},{"COB":"Philippines","central":4.9,"lower":2.4,"upper":8.6,"coverage":"Complete ONS-code coverage"},{"COB":"Other South-East Asia","central":5.616,"lower":4.929,"upper":7.089,"coverage":"Partial coverage"},{"COB":"Hong Kong","central":4.5,"lower":4.3,"upper":7.3,"coverage":"Complete ONS-code coverage"},{"COB":"Poland","central":0.9,"lower":0.6,"upper":1.0,"coverage":"Complete ONS-code coverage"},{"COB":"Kenya","central":4.4,"lower":4.0,"upper":6.6,"coverage":"Complete ONS-code coverage"},{"COB":"Other Europe","central":1.4753,"lower":0.8466,"upper":1.7906,"coverage":"Partial coverage"},{"COB":"Jamaica","central":3.8,"lower":1.9,"upper":4.7,"coverage":"Complete ONS-code coverage"},{"COB":"Other EU countries","central":0.86,"lower":0.5741,"upper":1.325,"coverage":"Partial coverage"},{"COB":"Other Middle East","central":2.3485,"lower":1.2105,"upper":3.2377,"coverage":"Partial coverage"},{"COB":"Lithuania","central":2.1,"lower":0.9,"upper":2.5,"coverage":"Complete ONS-code coverage"},{"COB":"North Africa","central":1.914,"lower":1.566,"upper":2.0869,"coverage":"Partial coverage"},{"COB":"Turkey","central":2.3,"lower":1.7,"upper":3.3,"coverage":"Complete ONS-code coverage"},{"COB":"Sri Lanka","central":2.2,"lower":1.8,"upper":2.4,"coverage":"Complete ONS-code coverage"},{"COB":"Iraq","central":2.9,"lower":1.8,"upper":3.3,"coverage":"Complete ONS-code coverage"},{"COB":"Other Eastern Asia","central":4.6385,"lower":4.1605,"upper":5.5616,"coverage":"Partial coverage"},{"COB":"Portugal","central":1.1,"lower":0.8,"upper":1.4,"coverage":"Complete ONS-code coverage"},{"COB":"Iran","central":1.5,"lower":1.4,"upper":1.5,"coverage":"Complete ONS-code coverage"},{"COB":"Other Caribbean","central":1.3964,"lower":0.8995,"upper":2.1873,"coverage":"Partial coverage"},{"COB":"Afghanistan","central":1.8,"lower":1.3,"upper":2.7,"coverage":"Complete ONS-code coverage"},{"COB":"Other member countries in March 2001","central":0.5169,"lower":0.4014,"upper":0.6133,"coverage":"Partial coverage"},{"COB":"Italy","central":0.5,"lower":0.3,"upper":0.6,"coverage":"Complete ONS-code coverage"},{"COB":"Ireland","central":0.1,"lower":0.1,"upper":0.1,"coverage":"Partial coverage"},{"COB":"Malaysia","central":2.3,"lower":2.0,"upper":2.6,"coverage":"Complete ONS-code coverage"},{"COB":"All South American countries","central":0.504,"lower":0.2317,"upper":0.8727,"coverage":"Partial coverage"},{"COB":"Singapore","central":2.2,"lower":1.8,"upper":2.3,"coverage":"Complete ONS-code coverage"},{"COB":"United States","central":0.5,"lower":0.4,"upper":0.8,"coverage":"Complete ONS-code coverage"},{"COB":"Australia","central":0.8,"lower":0.4,"upper":1.4,"coverage":"Complete ONS-code coverage"},{"COB":"Other Southern Asia","central":1.2078,"lower":0.8026,"upper":1.2234,"coverage":"Partial coverage"},{"COB":"New Zealand","central":1.7,"lower":1.1,"upper":2.5,"coverage":"Complete ONS-code coverage"},{"COB":"Spain","central":0.4,"lower":0.3,"upper":0.6,"coverage":"Partial coverage"},{"COB":"Germany","central":0.3,"lower":0.2,"upper":0.5,"coverage":"Complete ONS-code coverage"},{"COB":"Other Oceana","central":5.7148,"lower":4.9266,"upper":7.3493,"coverage":"Partial coverage"},{"COB":"Canada","central":0.6,"lower":0.3,"upper":1.0,"coverage":"Complete ONS-code coverage"},{"COB":"Central Asia","central":3.369,"lower":2.1161,"upper":4.4111,"coverage":"Complete ONS-code coverage"},{"COB":"France","central":0.2,"lower":0.1,"upper":0.4,"coverage":"Complete ONS-code coverage"},{"COB":"Africa not otherwise specified","central":null,"lower":null,"upper":null,"coverage":"No usable Polaris estimate"},{"COB":"Croatia","central":0.6,"lower":0.5,"upper":1.0,"coverage":"Complete ONS-code coverage"},{"COB":"All Central American Countries","central":0.2294,"lower":0.1311,"upper":0.4187,"coverage":"Partial coverage"},{"COB":"Other North America","central":null,"lower":null,"upper":null,"coverage":"No usable Polaris estimate"},{"COB":"Other Australasia","central":null,"lower":null,"upper":null,"coverage":"No usable Polaris estimate"}]
+[
+  {
+    "COB": "India",
+    "central": 2.1,
+    "lower": 1.9,
+    "upper": 2.3,
+    "coverage": "Complete ONS-code coverage"
+  },
+  {
+    "COB": "Nigeria",
+    "central": 6.6,
+    "lower": 5.1,
+    "upper": 10.3,
+    "coverage": "Complete ONS-code coverage"
+  },
+  {
+    "COB": "Romania",
+    "central": 3.0,
+    "lower": 2.7,
+    "upper": 3.2,
+    "coverage": "Complete ONS-code coverage"
+  },
+  {
+    "COB": "South Africa",
+    "central": 4.7,
+    "lower": 4.4,
+    "upper": 5.2,
+    "coverage": "Complete ONS-code coverage"
+  },
+  {
+    "COB": "Zimbabwe",
+    "central": 7.7,
+    "lower": 7.0,
+    "upper": 8.6,
+    "coverage": "Complete ONS-code coverage"
+  },
+  {
+    "COB": "Bangladesh",
+    "central": 4.2,
+    "lower": 3.0,
+    "upper": 5.5,
+    "coverage": "Complete ONS-code coverage"
+  },
+  {
+    "COB": "Somalia",
+    "central": 5.2,
+    "lower": 4.9,
+    "upper": 6.0,
+    "coverage": "Complete ONS-code coverage"
+  },
+  {
+    "COB": "Ghana",
+    "central": 8.6,
+    "lower": 5.3,
+    "upper": 9.8,
+    "coverage": "Complete ONS-code coverage"
+  },
+  {
+    "COB": "Other South and Eastern Africa",
+    "central": 4.2769,
+    "lower": 3.6296,
+    "upper": 4.8369,
+    "coverage": "Partial coverage"
+  },
+  {
+    "COB": "Pakistan",
+    "central": 1.6,
+    "lower": 1.1,
+    "upper": 6.0,
+    "coverage": "Complete ONS-code coverage"
+  },
+  {
+    "COB": "China",
+    "central": 5.6,
+    "lower": 5.2,
+    "upper": 5.9,
+    "coverage": "Complete ONS-code coverage"
+  },
+  {
+    "COB": "Other Central and Western Africa",
+    "central": 6.1499,
+    "lower": 4.9789,
+    "upper": 7.1016,
+    "coverage": "Partial coverage"
+  },
+  {
+    "COB": "Philippines",
+    "central": 4.9,
+    "lower": 2.4,
+    "upper": 8.6,
+    "coverage": "Complete ONS-code coverage"
+  },
+  {
+    "COB": "Other South-East Asia",
+    "central": 5.616,
+    "lower": 4.929,
+    "upper": 7.089,
+    "coverage": "Partial coverage"
+  },
+  {
+    "COB": "Hong Kong",
+    "central": 4.5,
+    "lower": 4.3,
+    "upper": 7.3,
+    "coverage": "Complete ONS-code coverage"
+  },
+  {
+    "COB": "Poland",
+    "central": 0.9,
+    "lower": 0.6,
+    "upper": 1.0,
+    "coverage": "Complete ONS-code coverage"
+  },
+  {
+    "COB": "Kenya",
+    "central": 4.4,
+    "lower": 4.0,
+    "upper": 6.6,
+    "coverage": "Complete ONS-code coverage"
+  },
+  {
+    "COB": "Other Europe",
+    "central": 1.4753,
+    "lower": 0.8466,
+    "upper": 1.7906,
+    "coverage": "Partial coverage"
+  },
+  {
+    "COB": "Jamaica",
+    "central": 3.8,
+    "lower": 1.9,
+    "upper": 4.7,
+    "coverage": "Complete ONS-code coverage"
+  },
+  {
+    "COB": "Other EU countries",
+    "central": 0.86,
+    "lower": 0.5741,
+    "upper": 1.325,
+    "coverage": "Partial coverage"
+  },
+  {
+    "COB": "Other Middle East",
+    "central": 2.3485,
+    "lower": 1.2105,
+    "upper": 3.2377,
+    "coverage": "Partial coverage"
+  },
+  {
+    "COB": "Lithuania",
+    "central": 2.1,
+    "lower": 0.9,
+    "upper": 2.5,
+    "coverage": "Complete ONS-code coverage"
+  },
+  {
+    "COB": "North Africa",
+    "central": 1.914,
+    "lower": 1.566,
+    "upper": 2.0869,
+    "coverage": "Partial coverage"
+  },
+  {
+    "COB": "Turkey",
+    "central": 2.3,
+    "lower": 1.7,
+    "upper": 3.3,
+    "coverage": "Complete ONS-code coverage"
+  },
+  {
+    "COB": "Sri Lanka",
+    "central": 2.2,
+    "lower": 1.8,
+    "upper": 2.4,
+    "coverage": "Complete ONS-code coverage"
+  },
+  {
+    "COB": "Iraq",
+    "central": 2.9,
+    "lower": 1.8,
+    "upper": 3.3,
+    "coverage": "Complete ONS-code coverage"
+  },
+  {
+    "COB": "Other Eastern Asia",
+    "central": 4.6385,
+    "lower": 4.1605,
+    "upper": 5.5616,
+    "coverage": "Partial coverage"
+  },
+  {
+    "COB": "Portugal",
+    "central": 1.1,
+    "lower": 0.8,
+    "upper": 1.4,
+    "coverage": "Complete ONS-code coverage"
+  },
+  {
+    "COB": "Iran",
+    "central": 1.5,
+    "lower": 1.4,
+    "upper": 1.5,
+    "coverage": "Complete ONS-code coverage"
+  },
+  {
+    "COB": "Other Caribbean",
+    "central": 1.3964,
+    "lower": 0.8995,
+    "upper": 2.1873,
+    "coverage": "Partial coverage"
+  },
+  {
+    "COB": "Afghanistan",
+    "central": 1.8,
+    "lower": 1.3,
+    "upper": 2.7,
+    "coverage": "Complete ONS-code coverage"
+  },
+  {
+    "COB": "Other member countries in March 2001",
+    "central": 0.5169,
+    "lower": 0.4014,
+    "upper": 0.6133,
+    "coverage": "Partial coverage"
+  },
+  {
+    "COB": "Italy",
+    "central": 0.5,
+    "lower": 0.3,
+    "upper": 0.6,
+    "coverage": "Complete ONS-code coverage"
+  },
+  {
+    "COB": "Ireland",
+    "central": 0.1,
+    "lower": 0.1,
+    "upper": 0.1,
+    "coverage": "Partial coverage"
+  },
+  {
+    "COB": "Malaysia",
+    "central": 2.3,
+    "lower": 2.0,
+    "upper": 2.6,
+    "coverage": "Complete ONS-code coverage"
+  },
+  {
+    "COB": "All South American countries",
+    "central": 0.504,
+    "lower": 0.2317,
+    "upper": 0.8727,
+    "coverage": "Partial coverage"
+  },
+  {
+    "COB": "Singapore",
+    "central": 2.2,
+    "lower": 1.8,
+    "upper": 2.3,
+    "coverage": "Complete ONS-code coverage"
+  },
+  {
+    "COB": "United States",
+    "central": 0.5,
+    "lower": 0.4,
+    "upper": 0.8,
+    "coverage": "Complete ONS-code coverage"
+  },
+  {
+    "COB": "Australia",
+    "central": 0.8,
+    "lower": 0.4,
+    "upper": 1.4,
+    "coverage": "Complete ONS-code coverage"
+  },
+  {
+    "COB": "Other Southern Asia",
+    "central": 1.2078,
+    "lower": 0.8026,
+    "upper": 1.2234,
+    "coverage": "Partial coverage"
+  },
+  {
+    "COB": "New Zealand",
+    "central": 1.7,
+    "lower": 1.1,
+    "upper": 2.5,
+    "coverage": "Complete ONS-code coverage"
+  },
+  {
+    "COB": "Spain",
+    "central": 0.4,
+    "lower": 0.3,
+    "upper": 0.6,
+    "coverage": "Partial coverage"
+  },
+  {
+    "COB": "Germany",
+    "central": 0.3,
+    "lower": 0.2,
+    "upper": 0.5,
+    "coverage": "Complete ONS-code coverage"
+  },
+  {
+    "COB": "Other Oceana",
+    "central": 5.7148,
+    "lower": 4.9266,
+    "upper": 7.3493,
+    "coverage": "Partial coverage"
+  },
+  {
+    "COB": "Canada",
+    "central": 0.6,
+    "lower": 0.3,
+    "upper": 1.0,
+    "coverage": "Complete ONS-code coverage"
+  },
+  {
+    "COB": "Central Asia",
+    "central": 3.369,
+    "lower": 2.1161,
+    "upper": 4.4111,
+    "coverage": "Complete ONS-code coverage"
+  },
+  {
+    "COB": "France",
+    "central": 0.2,
+    "lower": 0.1,
+    "upper": 0.4,
+    "coverage": "Complete ONS-code coverage"
+  },
+  {
+    "COB": "Africa not otherwise specified",
+    "central": 4.852313,
+    "lower": 3.9586498,
+    "upper": 6.011615,
+    "coverage": "Imputed: 47 African countries; Polaris-derived origin-population weighted"
+  },
+  {
+    "COB": "Croatia",
+    "central": 0.6,
+    "lower": 0.5,
+    "upper": 1.0,
+    "coverage": "Complete ONS-code coverage"
+  },
+  {
+    "COB": "All Central American Countries",
+    "central": 0.2294,
+    "lower": 0.1311,
+    "upper": 0.4187,
+    "coverage": "Partial coverage"
+  },
+  {
+    "COB": "Other North America",
+    "central": 1.396386,
+    "lower": 0.8995482,
+    "upper": 2.187349,
+    "coverage": "Imputed Caribbean proxy: 4 countries; Polaris-derived origin-population weighted"
+  },
+  {
+    "COB": "Other Australasia",
+    "central": 5.714789,
+    "lower": 4.9266195,
+    "upper": 7.349293,
+    "coverage": "Imputed Oceania proxy: 10 countries; Polaris-derived origin-population weighted"
+  }
+]
