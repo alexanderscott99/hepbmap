@@ -179,6 +179,42 @@
     to modelled chronic hepatitis B burden across England.
   </p>
 
+  <!-- A&E OPT-OUT TESTING MAP -->
+
+  <h3>Interactive A&E Testing Coverage Map</h3>
+
+  <p>
+    Explore emergency departments offering and not offering
+    opt-out blood-borne virus testing, alongside the modelled
+    30-minute driving catchment of participating departments.
+  </p>
+
+  <div id="optout-map"
+       style="height:550px; width:100%; margin:20px 0;
+              border:1px solid #ddd; border-radius:8px;">
+  </div>
+
+  <div id="optout-map-controls"
+       style="display:flex; flex-wrap:wrap; gap:20px;
+              margin-bottom:20px;">
+
+    <label>
+      <input type="checkbox" id="show-optout-sites" checked>
+      A&E departments offering opt-out testing
+    </label>
+
+    <label>
+      <input type="checkbox" id="show-nonoptout-sites" checked>
+      A&E departments not offering opt-out testing
+    </label>
+
+    <label>
+      <input type="checkbox" id="show-optout-30min" checked>
+      30-minute driving coverage
+    </label>
+
+  </div>
+  
   <div class="summary-grid">
 
     <div class="summary-card">
