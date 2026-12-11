@@ -52,7 +52,7 @@
       const input=document.createElement('input');input.type='range';input.id=id;input.min=min;input.max=max;input.step=step;input.value=value;
       box.append(input);body.append(box);controls[id]=input;return input;
     };
-    select('optout-metric','Map metric', [['expected_cases','Expected CHB cases'],['selected_population','Included country-of-birth population'],['cases_per_1000','Cases per 1,000 included residents']],'cases_per_1000');
+    select('optout-metric','Map metric', [['expected_cases','Expected CHB cases'],['selected_population','Included country-of-birth population'],['cases_per_1000','Cases per 1,000 included residents']],'expected_cases');
     select('optout-palette','Colours',Object.keys(palettes).map(x=>[x,x]),'magma');
     check('optout-reverse','Reverse colours',true);
     select('optout-scale','Colour scale',[['continuous','Continuous'],['quantile','Quantiles'],['bins','Equal-width bands']],'continuous');
